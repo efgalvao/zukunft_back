@@ -46,11 +46,11 @@ module Users
     end
 
     def fetch_user_report
-      Reports::ConsolidatedUserReport.new(user_id).call.decorate
+      Reports::ConsolidatedUserReport.new(user_id).call
     end
 
     def fetch_past_reports
-      Reports::FetchUserReports.fetch_reports(user_id).decorate
+      Reports::FetchUserReports.fetch_reports(user_id)
     end
 
     def fetch_past_reports_chart_data

@@ -34,6 +34,12 @@ Rails.application.routes.draw do
 
     post :upload, to: 'files#upload'
 
+    get :home, to: 'home#index'
+    get :summary, to: 'home#show'
+    get :past_summary, to: 'home#past_summary'
+    get :transactions, to: 'home#transactions'
+    get :download_month_report, to: 'home#download_month_report'
+
     resources :financings, only: %i[index show create update destroy] do
       resources :payments, only: %i[create update destroy]
     end

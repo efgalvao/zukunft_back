@@ -1,0 +1,334 @@
+<div class="report-container">
+
+  <%# ── HEADER ── %>
+  <div class="header">
+    <div class="title-group">
+      <h1>Relatório e Projeção Financeira</h1>
+    </div>
+    <p class="badge-period">Gerado em: <%= @report_data[:metadata][:generated_at].strftime('%d/%m/%Y %H:%M') %></p>
+  </div>
+
+  <%# ── PATRIMÔNIO & SEGURANÇA ── %>
+  <div class="investments-summary">
+    <p class="section-title">Patrimônio & Segurança</p>
+    <div class="card">
+      <div class="investment-main">
+
+        <div class="stat-group">
+          <div class="stat">
+            <h4>Investimentos</h4>
+            <span class="value forecast-value">
+              <%= format_currency(@report_data[:investments][:future_total]) %>
+            </span>
+          </div>
+        </div>
+
+        <div class="stat-divider"></div>
+
+        <div class="stat-group">
+          <%
+            emergency_fund  = @report_data[:investments][:emergency_fund]
+            monthly_cost    = @report_data[:forecast][:total_comprometido]
+            survival_months = monthly_cost.to_f.positive? ? (emergency_fund.to_f / monthly_cost).round(1) : 0
+            target          = 6
+            progress        = [((survival_months / target) * 100).round, 100].min
+          %>
+          <div class="stat">
+            <h4>Reserva de Emergência</h4>
+            <span class="value <%= survival_months >= target ? 'positive' : 'warning-text' %>">
+              <small><strong><%= format_currency(emergency_fund) %></strong></small>
+            </span>
+            <div class="mini-progress-container">
+              <div class="mini-progress-bar" style="width: <%= progress %>%"></div>
+            </div>
+            <small>Cobertura: <strong><%= survival_months %> meses</strong></small>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <%# ── EVOLUÇÃO DOS INVESTIMENTOS ── %>
+  <div class="investment-evolution">
+    <p class="section-title">Evolução dos Investimentos</p>
+
+    <%# ── 1 mês ── %>
+    <%
+      inv_now      = @report_data[:investments][:invested].to_f
+      inv_previous = @report_data[:investments][:invested_previous_month].to_f
+      abs_gain     = inv_now - inv_previous
+      is_negative  = abs_gain < 0
+      growth_pct   = inv_previous > 0 ? ((abs_gain / inv_previous) * 100).round(1) : 0
+      progress_pct = inv_previous > 0 ? [((abs_gain.abs / inv_previous) * 100).round, 100].min : 0
+    %>
+    <div class="card <%= 'alert-card' if is_negative %>">
+      <div class="evo-values-grid">
+        <div class="evo-value-block">
+          <div class="evo-value-label"><span class="evo-dot"></span>1 mês</div>
+          <div class="evo-amount"><%= format_currency(inv_previous) %></div>
+        </div>
+        <div class="evo-value-block highlight <%= 'alert-card' if is_negative %>">
+          <div class="evo-value-label"><span class="evo-dot <%= is_negative ? 'red' : 'green' %>"></span>Hoje</div>
+          <div class="evo-amount <%= is_negative ? 'negative' : 'green' %>"><%= format_currency(inv_now) %></div>
+        </div>
+      </div>
+
+      <hr class="evo-divider" />
+
+      <div class="evo-metrics">
+        <div class="evo-metric">
+          <div class="evo-metric-label">Crescimento</div>
+          <div class="evo-metric-value <%= is_negative ? 'negative' : 'green' %>">
+            <%= is_negative ? '' : '+' %><%= growth_pct %>%
+          </div>
+        </div>
+        <div class="evo-metric-sep"></div>
+        <div class="evo-metric">
+          <div class="evo-metric-label">Ganho absoluto</div>
+          <div class="evo-metric-value <%= is_negative ? 'negative' : 'green' %>">
+            <%= is_negative ? '−' : '+' %> <%= format_currency(abs_gain.abs) %>
+          </div>
+        </div>
+      </div>
+
+      <div class="evo-progress-label">Progresso do período</div>
+      <div class="evo-progress-track">
+        <div class="evo-progress-fill" style="width: <%= progress_pct %>%; background: <%= is_negative ? 'var(--red)' : 'var(--green)' %>"></div>
+      </div>
+      <div class="evo-progress-bounds">
+        <span class="evo-progress-bound"><%= format_currency(inv_previous) %></span>
+        <span class="evo-progress-bound"><%= format_currency(inv_now) %></span>
+      </div>
+    </div>
+
+    <%# ── 12 meses ── %>
+    <%
+      inv_past     = @report_data[:investments][:invested_12_months_ago].to_f
+      abs_gain_12  = inv_now - inv_past
+      is_neg_12    = abs_gain_12 < 0
+      growth_pct_12 = inv_past > 0 ? ((abs_gain_12 / inv_past) * 100).round(1) : 0
+      progress_12   = inv_past > 0 ? [((abs_gain_12.abs / inv_past) * 100).round, 100].min : 0
+    %>
+    <div class="card <%= 'alert-card' if is_neg_12 %>">
+      <div class="evo-values-grid">
+        <div class="evo-value-block">
+          <div class="evo-value-label"><span class="evo-dot"></span>12 meses atrás</div>
+          <div class="evo-amount"><%= format_currency(inv_past) %></div>
+        </div>
+        <div class="evo-value-block highlight <%= 'alert-card' if is_neg_12 %>">
+          <div class="evo-value-label"><span class="evo-dot <%= is_neg_12 ? 'red' : 'green' %>"></span>Hoje</div>
+          <div class="evo-amount <%= is_neg_12 ? 'negative' : 'green' %>"><%= format_currency(inv_now) %></div>
+        </div>
+      </div>
+
+      <hr class="evo-divider" />
+
+      <div class="evo-metrics">
+        <div class="evo-metric">
+          <div class="evo-metric-label">Crescimento</div>
+          <div class="evo-metric-value <%= is_neg_12 ? 'negative' : 'green' %>">
+            <%= is_neg_12 ? '' : '+' %><%= growth_pct_12 %>%
+          </div>
+        </div>
+        <div class="evo-metric-sep"></div>
+        <div class="evo-metric">
+          <div class="evo-metric-label">Ganho absoluto</div>
+          <div class="evo-metric-value <%= is_neg_12 ? 'negative' : 'green' %>">
+            <%= is_neg_12 ? '−' : '+' %> <%= format_currency(abs_gain_12.abs) %>
+          </div>
+        </div>
+      </div>
+
+      <div class="evo-progress-label">Progresso do período</div>
+      <div class="evo-progress-track">
+        <div class="evo-progress-fill" style="width: <%= progress_12 %>%; background: <%= is_neg_12 ? 'var(--red)' : 'var(--green)' %>"></div>
+      </div>
+      <div class="evo-progress-bounds">
+        <span class="evo-progress-bound"><%= format_currency(inv_past) %></span>
+        <span class="evo-progress-bound"><%= format_currency(inv_now) %></span>
+      </div>
+    </div>
+
+    <%# ── APORTES / JUROS ── %>
+    <div class="card">
+      <%
+        inflow       = @report_data[:investments][:accumulated_inflow].to_f
+        total_amount = @report_data[:investments][:invested].to_f
+        gain         = total_amount - inflow
+        gain_pct     = total_amount > 0 ? (gain / total_amount * 100).round(1) : 0
+        inflow_pct   = 100 - gain_pct
+      %>
+
+      <div class="evo-values-grid evo-values-grid--3">
+        <div class="evo-value-block">
+          <div class="evo-value-label"><span class="evo-dot"></span>Aportes Acumulados</div>
+          <div class="evo-amount"><%= format_currency(inflow) %></div>
+        </div>
+        <div class="evo-value-block highlight">
+          <div class="evo-value-label"><span class="evo-dot green"></span>Juros Gerados</div>
+          <div class="evo-amount green"><%= format_currency(gain) %></div>
+        </div>
+        <div class="evo-value-block highlight">
+          <div class="evo-value-label"><span class="evo-dot green"></span>Total</div>
+          <div class="evo-amount green"><%= format_currency(total_amount) %></div>
+        </div>
+      </div>
+
+      <hr class="evo-divider" />
+
+      <div class="evo-progress-label">Composição do patrimônio</div>
+
+      <div class="composition-track">
+        <div class="composition-fill-inflow" style="width: <%= inflow_pct %>%"></div>
+        <div class="composition-fill-gain"   style="width: <%= gain_pct %>%"></div>
+      </div>
+
+      <div class="composition-legend">
+        <span class="composition-legend-item">
+          <span class="composition-dot inflow"></span>
+          Aportes <%= inflow_pct %>%
+        </span>
+        <span class="composition-legend-item">
+          <span class="composition-dot gain"></span>
+          Juros <%= gain_pct %>%
+        </span>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="page-break"></div>
+
+  <%# ── REALIZADO VS PROJEÇÃO ── %>
+  <p class="section-title">Fluxo do Mês & Compromissos a Vencer</p>
+  <div class="dashboard-grid">
+
+    <div class="card">
+      <h2 class="column-title">1. Realizado (Mês Atual)</h2>
+
+      <div class="summary-card">
+        <h4>Entradas Totais</h4>
+        <span class="value positive"><%= format_currency(@report_data[:totals][:total_incomes]) %></span>
+      </div>
+
+      <div class="summary-card">
+        <h4>Saídas via Débito / Dinheiro</h4>
+        <span class="value negative"><%= format_currency(@report_data[:totals][:debit_realized]) %></span>
+        <small>Dinheiro que já saiu da conta corrente.</small>
+      </div>
+
+      <div class="summary-card">
+        <h4>Investimentos</h4>
+        <span class="value positive"><%= format_currency(@report_data[:totals][:investments_realized]) %></span>
+      </div>
+
+      <div class="summary-card balance-card">
+        <h4>Saldo Disponível Hoje</h4>
+        <span class="value <%= @report_data[:totals][:current_balance] >= 0 ? 'positive' : 'negative' %>">
+          <%= format_currency(@report_data[:totals][:current_balance]) %>
+        </span>
+        <small>Líquido após gastos no débito.</small>
+      </div>
+
+      <div class="summary-card income-analysis">
+        <h4>Estabilidade da Renda</h4>
+        <div class="income-split">
+          <span class="text-recurring">Recorrente: <%= format_currency(@report_data[:income_quality][:recurring_value]) %></span>
+          <div class="mini-bar">
+            <div class="fill" style="width: <%= @report_data[:income_quality][:guaranteed_ratio] %>%"></div>
+          </div>
+          <small><%= @report_data[:income_quality][:guaranteed_ratio] %>% da sua renda é previsível.</small>
+        </div>
+      </div>
+
+      <div class="limit-section">
+        <h4>Uso do Cartão (Acumulado)</h4>
+        <h4>LIMITE: <%= format_currency(@report_data[:limit_progress][:limit]) %></h4>
+        <div class="progress-container">
+          <div class="progress-bar <%= 'over-limit' if @report_data[:limit_progress][:is_over_limit] %>"
+               style="width: <%= @report_data[:limit_progress][:percent] %>%"></div>
+        </div>
+        <div class="limit-info">
+          <strong><%= format_currency(@report_data[:limit_progress][:spent]) %></strong>
+          <span><%= @report_data[:limit_progress][:percent] %>% do limite ideal</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 class="column-title">2. Comprometimento (Próximo Mês)</h2>
+
+      <div class="summary-card highlight">
+        <h4>Fatura de Cartão Estimada</h4>
+        <span class="value negative"><%= format_currency(@report_data[:forecast][:fatura_estimada]) %></span>
+        <small>Baseado nos gastos realizados no cartão este mês.</small>
+      </div>
+
+      <div class="summary-card">
+        <h4>Custos Fixos de Débito</h4>
+        <span class="value negative"><%= format_currency(@report_data[:forecast][:fixos_debito]) %></span>
+        <small>Financiamento, contas e assinaturas agendadas.</small>
+      </div>
+
+      <%
+        forecast_total         = @report_data[:forecast][:total_comprometido]
+        balance_after_forecast = @report_data[:totals][:total_recurrent_incomes] - forecast_total
+        is_negative_forecast   = balance_after_forecast < 0
+      %>
+
+      <div class="summary-card estimated-result <%= 'alert-card' if is_negative_forecast %>">
+        <h4>Resultado Previsto após Saídas</h4>
+        <span class="value <%= is_negative_forecast ? 'alert-text' : 'positive' %>">
+          <%= '⚠️ ' if is_negative_forecast %><%= format_currency(balance_after_forecast) %>
+        </span>
+        <small>Entradas base vs. (Fatura + Fixos).</small>
+      </div>
+
+      <div class="comparison-chart">
+        <div class="chart-label">Saúde do Fluxo (Entradas vs Saídas)</div>
+        <div class="chart-container">
+          <%
+            income    = @report_data[:totals][:total_incomes].to_f
+            spent_pct = income > 0 ? (forecast_total / income * 100).round : 0
+          %>
+          <div class="chart-bar income-bar" style="width: 100%">
+            <div class="chart-bar-fill spent-fill" style="width: <%= [spent_pct, 100].min %>%"></div>
+          </div>
+          <div class="chart-legend">
+            <span>Comprometido: <%= spent_pct %>%</span>
+            <span>Margem: <%= 100 - spent_pct %>%</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <%# ── TRANSAÇÕES ── %>
+  <div class="card table-section">
+    <h3 class="column-title">Transações</h3>
+    <table class="items-table">
+      <thead>
+        <tr>
+          <th>Data</th>
+          <th>Descrição</th>
+          <th>Categoria</th>
+          <th style="text-align: right;">Valor</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @report_data[:transactions].each do |t| %>
+          <tr class="<%= t[:kind].parameterize %>">
+            <td><%= t[:date] %></td>
+            <td><%= t[:description] %></td>
+            <td><span class="badge"><%= t[:kind] %></span></td>
+            <td class="valor-celula">
+              <%= t[:kind] == 'Entrada' ? '+' : '−' %>&nbsp;<%= format_currency(t[:value]) %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+
+</div>

@@ -1,4 +1,4 @@
-# API Contract - Categorias, Contas, Transações, Cartões, Faturas, Transferências, Financiamentos, Pagamentos, Investimentos, Portfólio e Arquivos (Fatias 2 a 8)
+# API Contract - Categorias, Contas, Transações, Cartões, Faturas, Transferências, Financiamentos, Pagamentos, Investimentos, Portfólio, Arquivos e Home / Relatórios (Fatias 2 a 9)
 
 ## Visão Geral
 Esta seção documenta a API REST para gerenciamento de **Categorias**, **Contas** e **Transações** do sistema Zukunft.
@@ -1058,4 +1058,313 @@ dele) responde `404 Not Found`. Sem autenticação a resposta é `401 Unauthoriz
 
 - **Response Error (401 Unauthorized)**
 
+
+---
+
+## 9. Home / Relatórios
+
+Endpoints de leitura que alimentam a tela inicial (dashboard), os resumos mensais e o download do relatório em PDF. Todos exigem autenticação e devolvem apenas dados do usuário autenticado.
+
+- **Valores monetários**: string decimal com duas casas, sem separador de milhar (`"1234.50"`).
+- **Datas**: padrão ISO (`YYYY-MM-DD`).
+- **Percentuais / variações**: string decimal com duas casas (`"12.34"`) ou `null` quando não há base de comparação.
+- **Período** (`month` / `year`): opcional em `/past_summary` e `/download_month_report`; quando omitido, usa o mês e ano correntes. Valores fora de `1..12` (mês) e `1900..2100` (ano), ou não numéricos, retornam `422`.
+
+### 1. Dados iniciais da Home
+- **Método**: `GET`
+- **URL**: `/api/v1/home`
+- **Headers**:
+  ```http
+  Authorization: Bearer <seu_token_jwt>
+  ```
+- **Response Success (200 OK)**:
+  ```json
+  {
+    "user": {
+      "id": 1,
+      "name": "Maria Silva",
+      "username": "maria",
+      "email": "maria@example.com"
+    },
+    "current_period": {
+      "month": 12,
+      "year": 2026,
+      "label": "12/26"
+    }
+  }
+  ```
+- **Response Error (401 Unauthorized)**
+
+### 2. Resumo do Dashboard
+- **Método**: `GET`
+- **URL**: `/api/v1/summary`
+- **Headers**:
+  ```http
+  Authorization: Bearer <seu_token_jwt>
+  ```
+- **Regras de Negócio**:
+  - O relatório consolidado do mês corrente (`user_report`) é recalculado e persistido a cada chamada (mesmo comportamento do dashboard legado).
+  - `past_reports` traz até 6 relatórios anteriores (`date < início do mês corrente`), do mais recente para o mais antigo.
+  - `expense_by_category` separa `card_expenses` (cartões) de `account_expenses` (contas e corretoras).
+  - `investments_allocation_percentual` mantém a estrutura de `Portfolio::CalculatorService` (`total_patrimony` + `classes`).
+- **Response Success (200 OK)**:
+  ```json
+  {
+    "user_report": {
+      "id": 10,
+      "reference": "12/26",
+      "date": "2026-12-11",
+      "savings": "40522.00",
+      "investments": "0.00",
+      "total": "40522.00",
+      "incomes": "900.00",
+      "expenses": "150.00",
+      "invested": "0.00",
+      "balance": "750.00",
+      "card_expenses": "0.00",
+      "earnings": "0.00",
+      "invoice_payments": "0.00",
+      "redeemed": "0.00"
+    },
+    "past_reports": [
+      {
+        "id": 9,
+        "reference": "11/26",
+        "date": "2026-11-30",
+        "savings": "39000.00",
+        "investments": "0.00",
+        "total": "39000.00",
+        "incomes": "1000.00",
+        "expenses": "400.00",
+        "invested": "0.00",
+        "balance": "600.00",
+        "card_expenses": "100.00",
+        "earnings": "0.00",
+        "invoice_payments": "0.00",
+        "redeemed": "0.00"
+      }
+    ],
+    "past_reports_chart_data": {
+      "summary": {
+        "total": { "2026-11-30": "39000.00" },
+        "savings": { "2026-11-30": "39000.00" },
+        "stocks": { "2026-11-30": "0.00" },
+        "inflow": { "2026-11-30": "1200.00" }
+      },
+      "details": {
+        "incomes": { "2026-11-30": "1000.00" },
+        "expenses": { "2026-11-30": "400.00" },
+        "invested": { "2026-11-30": "0.00" },
+        "card_expenses": { "2026-11-30": "100.00" }
+      }
+    },
+    "accounts": [
+      {
+        "id": 1,
+        "name": "Conta Corrente",
+        "balance": "40522.00",
+        "investments": "0.00",
+        "total": "40522.00"
+      }
+    ],
+    "cards": [
+      {
+        "id": 2,
+        "name": "Cartão Nubank",
+        "month_incomes": "0.00",
+        "month_expenses": "320.00",
+        "month_balance": "-320.00",
+        "card_balance": "1500.00"
+      }
+    ],
+    "expense_by_category": {
+      "card_expenses": { "Lazer": "320.00" },
+      "account_expenses": { "Custos Fixos": "150.00" }
+    },
+    "incomes_by_category": {
+      "incomes": { "Salário": "900.00" }
+    },
+    "expenses_by_group": {
+      "Metas": "0.00",
+      "Conhecimento": "0.00",
+      "Liberdade Financeira": "0.00",
+      "Custos Fixos": "150.00",
+      "Conforto": "0.00",
+      "Prazeres": "0.00",
+      "Total": "150.00"
+    },
+    "ideal_expenses_data": {
+      "Custos Fixos": "270.00",
+      "Conforto": "135.00",
+      "Metas": "135.00",
+      "Prazeres": "90.00",
+      "Liberdade Financeira": "225.00",
+      "Conhecimento": "45.00",
+      "Total": "900.00"
+    },
+    "investments_by_bucket": {
+      "Reserva de Emergência": {
+        "total_invested": "1000.00",
+        "total_current": "1050.00",
+        "count": 1,
+        "bucket": "emergency"
+      }
+    },
+    "investments_allocation_percentual": {
+      "total_patrimony": "1050.00",
+      "classes": [
+        {
+          "kind": "fixed",
+          "kind_human": "Renda Fixa",
+          "total_value": "1050.00",
+          "real_percentage": "100.00",
+          "target_percentage": "60.00",
+          "deviation": "40.00"
+        }
+      ]
+    }
+  }
+  ```
+- **Response Error (401 Unauthorized)**
+
+
+### 3. Resumo Mensal Detalhado
+- **Método**: `GET`
+- **URL**: `/api/v1/past_summary`
+- **Headers**:
+  ```http
+  Authorization: Bearer <seu_token_jwt>
+  ```
+- **Query Params**:
+  | Campo | Tipo | Obrigatório | Descrição |
+  |---|---|---|---|
+  | `month` | integer | não | Mês de referência (`1` a `12`). Default: mês corrente |
+  | `year` | integer | não | Ano de referência (`1900` a `2100`). Default: ano corrente |
+- **Regras de Negócio**:
+  - `summary` é o relatório consolidado (`UserReport`) do período informado; `null` quando não existe relatório salvo para a referência.
+  - `category_data` e `group_data` consideram apenas despesas (`Transaction::Expense`) do usuário no período e trazem `percentage` sobre o total de despesas.
+  - `charts.categories` / `charts.groups` trazem o mesmo conteúdo em formato de hash (nome → total), pronto para gráficos.
+  - Variações (`expenses_variation`, `card_expenses_variation`, `incomes_variation`, `invested_variation`) comparam o período com o mês anterior e retornam `null` quando não há base de comparação.
+- **Exemplo de requisição (curl)**:
+  ```bash
+  curl -X GET "http://localhost:3000/api/v1/past_summary?month=11&year=2026" \
+    -H "Authorization: Bearer <seu_token_jwt>"
+  ```
+- **Response Success (200 OK)**:
+  ```json
+  {
+    "summary": {
+      "id": 9,
+      "reference": "11/26",
+      "date": "2026-11-30",
+      "savings": "39000.00",
+      "investments": "2000.00",
+      "total": "41000.00",
+      "incomes": "1000.00",
+      "expenses": "400.00",
+      "invested": "200.00",
+      "balance": "600.00",
+      "card_expenses": "100.00",
+      "earnings": "0.00",
+      "invoice_payments": "0.00",
+      "redeemed": "0.00"
+    },
+    "expenses_variation": "-12.50",
+    "card_expenses_variation": null,
+    "incomes_variation": "8.00",
+    "invested_variation": null,
+    "category_data": [
+      { "name": "Mercado", "total": "400.00", "percentage": "100.00" }
+    ],
+    "group_data": [
+      { "name": "Custos Fixos", "total": "400.00", "percentage": "100.00" }
+    ],
+    "charts": {
+      "categories": { "Mercado": "400.00" },
+      "groups": { "Custos Fixos": "400.00" }
+    }
+  }
+  ```
+- **Response Error (422 Unprocessable Entity)** — `month`/`year` inválidos:
+  ```json
+  { "error": "Período inválido" }
+  ```
+- **Response Error (401 Unauthorized)**
+
+### 4. Transações do Mês (com filtros)
+- **Método**: `GET`
+- **URL**: `/api/v1/transactions`
+- **Headers**:
+  ```http
+  Authorization: Bearer <seu_token_jwt>
+  ```
+- **Query Params** (ambos opcionais, enviados como array `chave[]=valor`):
+  | Campo | Tipo | Descrição |
+  |---|---|---|
+  | `groups[]` | array de string | Grupos das transações (`custos_fixos`, `conforto`, `metas`, `prazeres`, `liberdade_financeira`, `conhecimento`) |
+  | `categories[]` | array de integer | Ids de categorias do usuário |
+- **Regras de Negócio**:
+  - Retorna somente transações das contas do usuário autenticado, do mês corrente, ordenadas por `date` decrescente.
+  - Sem filtros, devolve todas as transações do mês; com filtros, aplica `AND` entre grupos e categorias.
+  - O formato de resposta é o mesmo JSON:API usado em `GET /api/v1/accounts/:account_id/transactions`.
+- **Exemplo de requisição (curl)**:
+  ```bash
+  curl -X GET "http://localhost:3000/api/v1/transactions?groups[]=custos_fixos&categories[]=3" \
+    -H "Authorization: Bearer <seu_token_jwt>"
+  ```
+- **Response Success (200 OK)**:
+  ```json
+  [
+    {
+      "id": "43",
+      "type": "transaction",
+      "attributes": {
+        "id": 43,
+        "title": "Aluguel",
+        "account_id": 1,
+        "category_id": 3,
+        "amount": 150.0,
+        "type": "Transaction::Expense",
+        "date": "2026-12-05",
+        "group": "custos_fixos"
+      }
+    }
+  ]
+  ```
+- **Response Error (401 Unauthorized)**
+
+### 5. Download do Relatório Mensal (PDF)
+- **Método**: `GET`
+- **URL**: `/api/v1/download_month_report`
+- **Headers**:
+  ```http
+  Authorization: Bearer <seu_token_jwt>
+  ```
+- **Query Params**:
+  | Campo | Tipo | Obrigatório | Descrição |
+  |---|---|---|---|
+  | `month` | integer | não | Mês do relatório (`1` a `12`). Default: mês corrente |
+  | `year` | integer | não | Ano do relatório (`1900` a `2100`). Default: ano corrente |
+- **Regras de Negócio**:
+  - O HTML de `app/views/home/month_report.html.erb` (layout `app/views/layouts/pdf.html.erb`) é renderizado no servidor e convertido em PDF via `Grover` (Chromium/Puppeteer).
+  - O download é servido como anexo (`Content-Disposition: attachment`) com o nome `Resumo_DD_Mês_AAAA.pdf` (ex.: `Resumo_01_Dezembro_2026.pdf`).
+  - O header `Content-Disposition` está exposto no CORS (`config/initializers/cors.rb`) para que o frontend possa ler o nome do arquivo.
+  - Dependência de runtime: Node.js com Puppeteer/Chromium disponível no ambiente (`Grover`).
+- **Exemplo de requisição (curl)**:
+  ```bash
+  curl -X GET "http://localhost:3000/api/v1/download_month_report?month=12&year=2026" \
+    -H "Authorization: Bearer <seu_token_jwt>" \
+    -o resumo.pdf
+  ```
+- **Response Success (200 OK)**:
+  ```http
+  Content-Type: application/pdf
+  Content-Disposition: attachment; filename="Resumo_01_Dezembro_2026.pdf"
+  ```
+  Corpo: conteúdo binário do PDF.
+- **Response Error (422 Unprocessable Entity)** — `month`/`year` inválidos:
+  ```json
+  { "error": "Período inválido" }
+  ```
+- **Response Error (401 Unauthorized)**
 
