@@ -30,4 +30,491 @@
 # available at https://guides.rubyonrails.org/i18n.html.
 
 en:
-  hello: "Hello world"
+  sessions:
+    signed_in: You are logged in
+    signed_out: You have logged out
+  failure:
+    user:
+      unauthenticated: You must be logged to access this content
+      invalid: Wrong credentials
+  parcel: parcel
+  buttons:
+    save: Save
+    cancel: Cancel
+    back: Back
+    delete: Remove
+    edit: Edit
+    anticipate: Anticipate
+    filter: Filter
+    expenses: Expenses
+    investments: Investments
+    past_summaries: Past Months Summaries
+    download_report: Download Report
+  investment:
+    singular: investment
+    plural: investments
+  account:
+    form:
+      name: Name
+      account_type: Account type
+      type:
+        bank: Bank
+        broker: Broker
+    summary:
+      title: Summary
+      current_month_title: Current month
+      current_month:
+        report_date: Report date
+        month_initial_balance: Initial balance
+        month_incomes: Incomes
+        month_expenses: Expenses
+        month_invested: Invested
+        month_balance: Balance
+        account_balance: Account balance
+        invoice_payments: Invoice payment
+      total: Total
+      invested: Invested
+      balance: Balance
+    index:
+      accounts: Accounts
+      create_account: Create account
+      new_account: New account
+      edit: Edit
+    show:
+      transactions: Transactions
+      create_invetmment: Create investment
+      create_transference: Create Transference
+      consolidate_report: Consolidate report
+      report_updated: Report updated
+      chart:
+        past_month:
+          title: Past month
+          date: Date
+          incomes: Incomes
+          expenses: Expenses
+          invested: Invested
+          balance: Balance
+          invoice_payment: Invoice payment
+      investments:
+        title: Investments
+        name: Name
+        share_price: Share Price
+        average_price: Average price
+        shares_total: Shares total
+        invested_amount: Invested
+        current_amount: Current amount
+        kind: Kind
+        bucket: Portfolio
+        investment_allocation: Investments Allocation
+        group: Group
+  transactions:
+    anticipate: Anticipate
+    kinds:
+      income: Income
+      expense: Expense
+      transfer: Transference
+      investment: Investment
+      invoice_payment: Invoice payment
+      redeem: Redeem
+    index:
+      transactions: Transactions
+      create_transaction: Create transaction
+      new_transaction: New transaction
+      edit: Edit
+    edit: Edit Transaction
+    form:
+      date: Date
+      amount: Amount
+      description: Description
+      kind: Kind
+      income_kind: Income
+      expense_kind: Expense
+      parcels: Parcels
+      category: Category
+      group: Group
+      anticipate_date: Anticipate date
+  card:
+    form:
+      name: Name
+    index:
+      cards: Cards
+      create_card: Create card
+      edit_card: Edit card
+    show:
+      summary_title: Summary
+      summary:
+        balance: Balance
+        current_month_title: Current month
+        current_month:
+          report_date: Report date
+          month_initial_balance: Initial balance
+          month_incomes: Incomes
+          month_expenses: Expenses
+          invoice_payments: Invoice payments
+          month_balance: Balance
+          card_balance: Card balance
+      transactions: Transactions
+      pay_invoice: Pay invoice
+      consolidate_report: Consolidate report
+      past_reports:
+        title: Past month reports
+        month: Month
+        incomes: Incomes
+        expenses: Expenses
+        invoice_payments: Invoice payments
+        invested: Invested
+        month_balance: Balance
+      future_reports:
+        title: Future month reports
+        month: Month
+        incomes: Incomes
+        expenses: Expenses
+        invested: Invested
+        month_balance: Balance
+  category:
+    index:
+      categories: Categories
+      new_category: New category
+      create_category: Create category
+      edit_category: Edit category
+    form:
+      name: Name
+  financing:
+    index:
+      financings: Financings
+      new_financing: New financing
+      create_financing: Create financing
+      edit_financing: Edit financing
+      name: Name
+      parcels: Parcels
+      borrowed_amount: Borrowed amount
+      outstanding_parcels: Outstanding parcels
+      form:
+        name: Name
+        borrowed_amount: Borrowed amount
+    show:
+      new_payment: Create payment
+      summary:
+        summary_title: Summary
+        borrowed_amount: Borrowed amount
+        parcels: Parcels
+        outstanding_amount: Outstanding amount
+        outstanding_parcels: Outstanding parcels
+        paid_parcels: Paid parcels
+        total_interest_paid: Total interest paid
+        total_monetary_correction_paid: Total monetary correction paid
+        non_ordinary_parcels_paid: Non ordinary parcels paid
+        amortized_parcels: Amortized parcels
+        total_amortized: Total amortized
+      payments: Payments
+      payments_header:
+        parcel: Parcel
+        total_paid: Total paid
+        paid_parcels: Paid parcels
+        kind: Kind
+        date: Date
+        interest: Interest
+        amortization: Amortization
+        insurance: Insurance
+        fees: Fees
+        adjustments: Adjustments
+        monetary_correction: Monetary correction
+  payment:
+    index:
+      payments: Payments
+      new_payment: New payment
+      create_payment: Create payment
+      edit_payment: Edit payment
+    form:
+        paid_parcels: Paid parcels
+        date: Date
+        kind_parcel: Parcel
+        kind_amortization: Amortization
+        kind: Kind
+        amortization: Amortization
+        interest: Interest
+        insurance: Insurance
+        fees: fees
+        adjustments: Adjustments
+        monetary_correction: Monetary correction
+        payment_created: Payment Created
+        payment_updated: Payment Updated
+        payment_removed: Payment Removed
+  home:
+    welcome: Welcome
+    helpful_message: Here are some useful links
+    summary_button: Summary
+    accounts_button: Accounts
+    cards_button: Cards
+    categories: Categories
+    edit_profile: Edit profile
+    welome_logged_out: Welcome to the site!
+    sign_up: Sign up
+    sign_in: Sign in
+    summary:
+      title: Summary
+      savings: Savings
+      investments: Investments
+      balance: Balance
+      accumulated_inflow: Accumulated Inflow
+      current_month:
+        title: Current month
+        incomes: Incomes
+        expenses: Expenses
+        card_expenses: Card expenses
+        invoice_payments: Invoice payments
+        invested: Month inflow
+        redeemed: Redeemed
+        earnings: Earnings
+        investments_balance: Investments balance
+        month_balance: Balance
+        accumulated_inflow: Accumulated Inflow
+        investments: Current Market Value
+    past_month_reports:
+      title: Past month reports
+      month: Month
+      incomes: Incomes
+      expenses: Expenses
+      card_expenses: Card expenses
+      invoice_payments: Invoice payments
+      invested: Invested
+      redeemed: Redeemed
+      month_balance: Balance
+      charts:
+        title: Past months
+        total_balance: Total balance
+        total_savings: Total in savings
+        total_invested: Total invested
+        accumulated_inflow: Accumulated inflow
+        incomes: Incomes
+        expenses: Expenses
+        invested: Invested
+        card_expenses: Card expenses
+    accounts:
+      title: Accounts Summary
+      account: Account
+      balance: Total in Savings
+      investments: Total in Investments
+      total: Total
+    cards:
+      title: Cards Summary
+      account: Card
+      month_income: Month income
+      month_expense: Month expense
+      month_balance: Month balance
+      card_balance: Card balance
+    charts:
+      incomes_by_category: Incomes by Category
+      expense_by_category: Expenses by Category
+      card_expenses_by_category: Card Expenses by Category
+      account_expenses_by_category: Account Expenses by Category
+      expenses_by_group:
+        title: Expenses by Group
+        expenses: Expenses
+        ideal: Ideal
+      investments_allocation: Investments Allocation
+      investments_by_bucket: Investments by Portfolio
+    past_summary:
+      title: Summary
+      filter: Filter
+      incomes: Incomes
+      debit_expenses: Debit Expenses
+      credit_expenses: Credit Expenses
+      invested: Invested
+      balance: Balance
+      expenses_by_category: Expenses by category
+      expenses_by_group: Expenses by group
+      details: Details
+      category: Category
+      amount: Amount
+      percentual: Percentual
+      no_data: No data to show
+    portfolio:
+      allocations:
+        title: Allocation by class
+        manage_targets: Manage targets
+        kind: Class
+        total_value: Current position
+        real_percentage: "Current %"
+        target_percentage: "Target %"
+        deviation: Deviation
+        empty: No targets found
+  invoice:
+    pay_invoice: Pay invoice
+    invoice_payment: Invoice payment
+    form:
+      date: Date
+      amount: Amount
+      sender: Account
+  transference:
+    index:
+      title: Transferences
+      new_transference: New transference
+      create_transference: Create transference
+      sender: Sender
+      receiver: Receiver
+      date: Date
+      amount: Amount
+    form:
+      date: Date
+      amount: Amount
+      sender: Sender
+      receiver: Receiver
+  investments:
+    invest_negotiation: Investment
+    redeem_negotiation: Redeem
+    dividend: Dividend
+    interest_on_equity: Interest on equity
+    dividends:
+      dividends: Dividends
+      index:
+        title: Dividends
+        new_dividend: New dividend
+        create_dividend: Create dividend
+      form:
+        date: Date
+        amount: Amount
+        shares: Shares
+    interest_on_equity:
+      interest_on_equity: Interest on equity
+      index:
+        title: Interest on equity
+        new_interest_on_equity: New interest on equity
+        create_interest_on_equity: Create interest on equity
+      form:
+        date: Date
+        amount: Amount
+    investments:
+      notices:
+        liquidated: Investment Liquidated Successfully
+      index:
+        title: Investments
+        create_investment: Create investment
+        name: Name
+        invested: Invested
+        current: Current
+        shares: Shares
+        kind: Kind
+        account: Account
+        actions: Actions
+      show:
+        new_position: New position
+        new_negotiation: New negotiation
+        new_dividend: New dividend
+        new_interest_on_equity: New interest on equity
+        fetch_quote: Fetch Quote
+        fetch_quote_error: Could not fetch quote for this ticker
+        liquidate: Liquidate
+        negotiation_form:
+          date: Date
+          amount: Amount
+          shares: Shares
+          kind: Kind
+          group: Group
+        position_form:
+          date: Date
+          amount: Amount
+          shares: Shares
+        summary:
+          title: Summary
+          balance: Balance
+          kind: Kind
+          bucket: Portfolio
+          invested: Invested
+          current_amount: Current amount
+          shares: Shares
+          average_price: Average price
+          positions:
+            title: Positions
+            date: Date
+            monthly_balance: Monthly balance
+            amount: Amount
+            shares: Shares
+          negotiations:
+            title: Negotiations
+            date: Date
+            amount: Amount
+            shares: Shares
+            kind: Kind
+            monthly_balance: Monthly balance
+            kinds:
+              buy: Buy
+              sell: Sell
+              liquidation: Liquidate
+          earnings:
+            title: Earnings
+            date: Date
+            amount: Amount
+            shares: Shares
+            kind: Kind
+            monthly_balance: Monthly balance
+            dividends: Dividends
+            interests_on_equity: Interests on equity
+          monthly_reports:
+            title: Monthly Reports
+            reference_date: Month/Year
+            starting_shares: Starting Shares
+            starting_market_value: Starting Market Value
+            shares_bought: Shares Bought
+            shares_sold: Shares Sold
+            inflow_amount: Inflow
+            outflow_amount: Outflow
+            dividends_received: Dividends Received
+            ending_shares: Ending Shares
+            ending_market_value: Ending Market Value
+            accumulated_inflow_amount: Accumulated Inflow
+            average_purchase_price: Average Purchase Price
+            monthly_appreciation_value: Monthly Appreciation
+            monthly_return_percentage: Monthly Return (%)
+            accumulated_return_percentage: Accumulated Return (%)
+            portfolio_weight_percentage: Portfolio Weight (%)
+            charts:
+              starting_market_value: Starting Market Value
+              ending_market_value: Ending Market Value
+              inflow_amount: Inflow
+              outflow_amount: Outflow
+              dividends_received: Dividends Received
+              accumulated_inflow_amount: Accumulated Inflow
+              average_purchase_price: Average Purchase Price
+              monthly_appreciation_value: Monthly Appreciation
+              monthly_return_percentage: Monthly Return (%)
+              accumulated_return_percentage: Accumulated Return (%)
+              portfolio_weight_percentage: Portfolio Weight (%)
+              starting_shares: Starting Shares
+              shares_bought: Shares Bought
+              shares_sold: Shares Sold
+              ending_shares: Ending Shares
+    kinds:
+      stock: Stock
+      fii: FII
+      reit: REIT
+      fixed: Fixed Income
+      fixed_international: International Fixed Income
+      stock_international: International Stock
+      crypto: Cryptocurrency
+      other: Other
+    buckets:
+      emergency: Emergency Reserve
+      freedom: Freedom
+      cash: Cash
+  layouts:
+    header:
+      zukunft: ZUKUNFT
+      shortcuts: Shortcuts
+      accounts: Accounts
+      cards: Cards
+      categories: Categories
+      financings: Financings
+      investments: Investments
+      transferences: Transferences
+      edit_profile: Edit profile
+      log_out: Log out
+  files:
+    file_upload:
+      title: File Upload
+      origin_label: File Origin
+      account: Account
+      upload_button: Upload File
+      success: File uploaded successfully
+      failure: There was an error uploading the file
+      choose_origin: Please choose the file origin

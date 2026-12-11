@@ -1,0 +1,539 @@
+pt-BR:
+  sessions:
+    signed_in: Você está logado.
+    signed_out: Você saiu.
+  failure:
+    user:
+      unauthenticated: Você precisa estar logado para acessar esta página.
+      invalid: Email ou senha inválidos.
+  parcel: Parcela
+  buttons:
+    save: Salvar
+    cancel: Cancelar
+    back: Voltar
+    delete: Remover
+    edit: Editar
+    anticipate: Antecipar
+    filter: Filtrar
+    expenses: Despesas
+    investments: Investimentos
+    past_summaries: Resumo de meses anteriores
+    download_report: Baixar Relatório
+  investment:
+    singular: investimento
+    plural: investimentos
+  account:
+    form:
+      name: Nome
+      account_type: Tipo
+      type:
+        bank: Banco
+        broker: Corretora
+    summary:
+      title: Resumo
+      current_month_title: Mês atual
+      current_month:
+        report_date: Data do relatório
+        month_initial_balance: Saldo inicial
+        month_incomes: Receitas
+        month_expenses: Despesas
+        month_invested: Aportado
+        month_balance: Saldo
+        account_balance: Saldo da conta
+        invoice_payments: Pagamento de fatura
+      total: Total
+      invested: Investido
+      balance: Saldo
+    index:
+      accounts: Contas
+      create_account: Criar conta
+      new_account: Nova conta
+      edit: Editar
+    show:
+      transactions: Transações
+      create_investment: Criar investimento
+      create_transference: Criar transferência
+      consolidate_report: Consolidar relatório
+      report_updated: Relatório atualizado
+      chart:
+        past_month:
+          title: Mêses anteriores
+          date: Data
+          incomes: Receitas
+          expenses: Despesas
+          invested: Aportado
+          balance: Saldo
+          invoice_payment: Pagamento de fatura
+      investments:
+        title: Investimentos
+        name: Nome
+        invested_amount: Aportado
+        current_amount: Atual
+        share_price: Valor da cota
+        kind: Tipo
+        bucket: Carteira
+        shares_total: Total de cotas
+        average_price: Preço médio
+        investment_allocation: Alocação dos investimentos
+        group: Grupo
+  transactions:
+    anticipate: Antecipar
+    kinds:
+      income: Receita
+      expense: Despesa
+      transfer: Transferência
+      investment: Investimento
+      invoice_payment: Pagamento de fatura
+      redeem: Resgate
+    index:
+      transactions: Transações
+      create_transaction: Criar transação
+      new_transaction: Nova transação
+      edit: Editar
+      consolidated: Consolidado
+      scheduled: Agendado
+    edit: Editar Transação
+    form:
+      description: Descrição
+      date: Data
+      amount: Valor
+      description: Descrição
+      kind: Tipo
+      income_kind: Receita
+      expense_kind: Despesa
+      parcels: Parcelas
+      category: Categoria
+      group: Grupo
+      anticipate_date: Data de antecipação
+      recurrence: Recorrência
+      recurrences:
+        one_time: Única
+        recurring: Recorrente
+        installment: Parcelado
+  card:
+    form:
+      name: Nome
+    index:
+      cards: Cartões
+      create_card: Criar cartão
+      edit_card: Editar cartão
+    show:
+      summary_title: Resumo
+      summary:
+        balance: Saldo
+        current_month_title: Mês atual
+        current_month:
+          report_date: Data do relatório
+          initial_balance: Saldo inicial
+          month_incomes: Receitas
+          month_expenses: Despesas
+          invoice_payments: Pagamento de faturas
+          month_balance: Saldo
+          card_balance: Saldo do cartão
+      transactions: Transações
+      pay_invoice: Pagar fatura
+      consolidate_report: Consolidar relatório
+      past_reports:
+        title: Relatórios de meses anteriores
+        date: Data
+        incomes: Receitas
+        expenses: Despesas
+        invoice_payments: Pagamento de faturas
+        month_balance: Saldo
+      future_reports:
+        title: Relatórios parciais futuros
+        date: Data
+        incomes: Receitas
+        expenses: Despesas
+        month_balance: Saldo
+  category:
+    index:
+      categories: Categorias
+      new_category: Nova categoria
+      create_category: Criar categoria
+      edit_category: Editar categoria
+    form:
+      name: Nome
+  financing:
+    index:
+      financings: Financiamentos
+      new_financing: Novo financiamento
+      create_financing: Criar financiamento
+      edit_financing: Editar financiamento
+      name: Nome
+      parcels: Parcelas
+      borrowed_amount: Valor financiado
+      outstanding_parcels: Parcelas remanescentes
+    form:
+      name: Nome
+      borrowed_amount: Valor financiado
+      parcels: Parcelas
+    show:
+      new_payment: Criar pagamento
+      summary:
+        summary_title: Resumo
+        borrowed_amount: Valor emprestado
+        parcels: Parcelas
+        outstanding_amount: Valor pendente
+        outstanding_parcels: Parcelas pendentes
+        paid_parcels: Parcelas pagas
+        total_interest_paid: Total de juros pagos
+        total_monetary_correction_paid: Total pago em correção monetária
+        non_ordinary_parcels_paid: Amortizações realizadas
+        amortized_parcels: Parcelas amortizadas
+        total_amortized: Total amortizado
+      payments: Pagamentos
+      payments_header:
+        parcel: Parcela
+        total_paid: Total pago
+        paid_parcels: Parcelas pagas
+        kind: Tipo
+        date: Data
+        interest: Juros
+        amortization: Amortização
+        insurance: Seguro
+        fees: Taxas
+        adjustments: Ajustes
+        monetary_correction: Correção monetária
+  payment:
+    index:
+      payments: Pagamentos
+      new_payment: Novo pagamento
+      create_payment: Criar pagamento
+      edit_payment: Editar pagamento
+    form:
+      paid_parcels: Parcelas pagas
+      date: Data
+      kind_parcel: Parcela
+      kind_amortization: Amortização
+      kind: Tipo
+      amortization: Amortização
+      interest: Juros
+      insurance: Seguro
+      fees: Taxas
+      adjustment: Ajuste
+      monetary_correction: Correção monetária
+      payment_created: Pagamento Criado
+      payment_updated: Pagamento Atualizado
+      payment_removed: Pagamento Removido
+  home:
+    welcome: Bem-vindo
+    helpful_message: Aqui estão alguns links úteis
+    summary_button: Resumo
+    accounts_button: Contas
+    cards_button: Cartões
+    categories: Categorias
+    edit_profile: Editar perfil
+    welcome_logged_out: Bem-vindo ao site!
+    sign_up: Inscrever-se
+    sign_in: Entrar
+    summary:
+      title: Resumo
+      savings: Em Contas
+      investments: Em Investimentos
+      balance: Total
+      accumulated_inflow: Total Aportado
+      current_month:
+        title: Mês atual
+        incomes: Receitas
+        expenses: Despesas
+        card_expenses: Despesas no cartão
+        invoice_payments: Pagamento de faturas
+        invested: Aportado no mês
+        redeemed: Resgatado
+        earnings: Proventos
+        investments_balance: Balanço de investimentos
+        month_balance: Saldo
+        accumulated_inflow: Aportes acumulados
+        investments: Vaor de mercado atualizado
+    past_month_reports:
+      title: Relatórios do mêses anteriores
+      month: Mês
+      incomes: Receitas
+      expenses: Despesas
+      card_expenses: Despesas no cartão
+      invoice_payments: Pagamento de faturas
+      invested: Aportado
+      redeemed: Resgatado
+      month_balance: Saldo
+      charts:
+        title: Meses anteriores
+        total_balance: Saldo total
+        total_savings: Total em contas
+        total_invested: Total em investimentos
+        accumulated_inflow: Total aportado
+        incomes: Receitas
+        expenses: Despesas
+        invested: Aportado
+        card_expenses: Despesas no cartão
+    accounts:
+      title: Resumo das contas
+      account: Conta
+      balance: Total em conta
+      investments: Total em investimentos
+      total: Total
+    cards:
+      title: Resumo dos cartões
+      account: Cartão
+      month_income: Receita do mês
+      month_expense: Despesa do mês
+      month_balance: Saldo do mês
+      card_balance: Saldo do cartão
+    charts:
+      incomes_by_category: Receitas por Categoria
+      expense_by_category: Despesas por Categoria
+      card_expenses_by_category: Despesas do Cartão por Categoria
+      account_expenses_by_category: Despesas da Conta por Categoria
+      expenses_by_group:
+        title: Despesas por Grupo
+        expenses: Despesas
+        ideal: Ideal
+      investments_allocation: Alocação dos Investimentos
+      investments_by_bucket: Investimentos por Carteira
+    past_summary:
+      title: Resumo
+      filter: Filtrar
+      incomes: Receitas
+      debit_expenses: Despesas no débito
+      credit_expenses: Despesas no crédito
+      invested: Valor em investimentos
+      balance: Saldo
+      expenses_by_category: Despesas por categoria
+      expenses_by_group: Despesas por  grupo
+      details: Detalhamento
+      category: Categoria
+      amount: Valor
+      percentual: Percentual
+      no_data: Sem informação
+    portfolio:
+      allocations:
+        title: Alocação por Classe de Ativo
+        manage_targets: Gerenciar metas
+        kind: Classe de Ativo
+        total_value: Posição Atual
+        real_percentage: "% Atual"
+        target_percentage: "% Meta"
+        deviation: Desvio
+        empty: Nenhuma classe ou meta encontrada
+  invoice:
+    pay_invoice: Pagar fatura
+    invoice_payment: Pagamento de fatura
+    form:
+      date: Data
+      amount: Valor
+      sender: Conta
+  transference:
+    index:
+      title: Transferências
+      new_transference: Nova transferência
+      create_transference: Criar transferência
+      sender: Remetente
+      receiver: Destinatário
+      date: Data
+      amount: Valor
+    form:
+      date: Data
+      amount: Valor
+      sender: Remetente
+      receiver: Destinatário
+  investments:
+    invest_negotiation: Investimento
+    redeem_negotiation: Resgate
+    earnings:
+      dividend: Dividendo
+      interest_on_equity: Juros sobre capital próprio
+    dividends:
+      dividends: Dividendos
+      index:
+        title: Dividendos
+        new_dividend: Novo dividendo
+        create_dividend: Criar dividendo
+      form:
+        date: Data
+        amount: Valor
+        shares: Cotas
+    interest_on_equity:
+      interest_on_equity: Juros sobre capital próprio
+      index:
+        title: Juros sobre capital próprio
+        new_interest_on_equity: Novo juros sobre capital próprio
+        create_interest_on_equity: Criar juros sobre capital próprio
+      form:
+        date: Data
+        amount: Valor
+    investments:
+      notices:
+        liquidated: Investimento liquidado.
+      index:
+        title: Investimentos
+        create_investment: Criar investimento
+        name: Nome
+        invested: Aportado
+        current: Atual
+        shares: Cotas
+        kind: Tipo
+        account: Conta
+        actions: Ações
+      show:
+        new_position: Nova posição
+        new_negotiation: Nova negociação
+        new_dividend: Novo dividendo
+        new_interest_on_equity: Novo juros sobre capital próprio
+        fetch_quote: Buscar cotação
+        fetch_quote_error: Não foi possível buscar a cotação para este ticker
+        liquidate: Liquidar
+        negotiation_form:
+          date: Data
+          amount: Valor
+          shares: Cotas
+          kind: Tipo
+          group: Grupo
+        position_form:
+          date: Data
+          amount: Valor
+          shares: Cotas
+        summary:
+          title: Resumo
+          balance: Saldo
+          kind: Tipo
+          bucket: Carteira
+          invested: Aportado
+          current_amount: Valor atual
+          shares: Cotas
+          average_price: Preço médio
+          current_month_report:
+            title: Relatório do mês atual
+            reference_date: Mês/Ano
+            starting_shares: Cotas Iniciais
+            starting_market_value: Valor de Mercado Inicial
+            shares_bought: Cotas Compradas
+            shares_sold: Cotas Vendidas
+            inflow_amount: Entrada
+            outflow_amount: Saída
+            dividends_received: Proventos Recebidos
+            ending_shares: Cotas Finais
+            ending_market_value: Valor de Mercado Final
+            accumulated_inflow_amount: Total Aportado Acumulado
+            average_purchase_price: Preço Médio de Compra
+            monthly_appreciation_value: Valorização Mensal
+            monthly_return_percentage: Retorno Mensal (%)
+            accumulated_return_percentage: Retorno Acumulado (%)
+            portfolio_weight_percentage: Peso no Portfólio (%)
+          positions:
+            title: Posições
+            date: Data
+            monthly_balance: Saldo mensal
+            amount: Valor
+            shares: Cotas
+          negotiations:
+            title: Negociações
+            date: Data
+            amount: Valor
+            shares: Cotas
+            kind: Tipo
+            monthly_balance: Saldo mensal
+            kinds:
+              buy: Compra
+              sell: Venda
+              liquidation: Liquidação
+          earnings:
+            title: Proventos
+            date: Data
+            amount: Valor
+            shares: Cotas
+            kind: Tipo
+            monthly_balance: Saldo mensal
+            dividends: Dividendos
+            interests_on_equity: Juros sobre capital próprio
+          monthly_reports:
+            title: Relatórios Mensais
+            reference_date: Mês/Ano
+            starting_shares: Cotas Iniciais
+            starting_market_value: Valor de Mercado Inicial
+            shares_bought: Cotas Compradas
+            shares_sold: Cotas Vendidas
+            inflow_amount: Entrada
+            outflow_amount: Saída
+            dividends_received: Proventos Recebidos
+            ending_shares: Cotas Finais
+            ending_market_value: Valor de Mercado Final
+            accumulated_inflow_amount: Total Aportado Acumulado
+            average_purchase_price: Preço Médio de Compra
+            monthly_appreciation_value: Valorização Mensal
+            monthly_return_percentage: Retorno Mensal (%)
+            accumulated_return_percentage: Retorno Acumulado (%)
+            portfolio_weight_percentage: Peso no Portfólio (%)
+            charts:
+              starting_market_value: Valor de Mercado Inicial
+              ending_market_value: Valor de Mercado Final
+              inflow_amount: Entrada
+              outflow_amount: Saída
+              dividends_received: Proventos Recebidos
+              accumulated_inflow_amount: Total Aportado Acumulado
+              average_purchase_price: Preço Médio de Compra
+              monthly_appreciation_value: Valorização Mensal
+              monthly_return_percentage: Retorno Mensal (%)
+              accumulated_return_percentage: Retorno Acumulado (%)
+              portfolio_weight_percentage: Peso no Portfólio (%)
+              starting_shares: Cotas Iniciais
+              shares_bought: Cotas Compradas
+              shares_sold: Cotas Vendidas
+              ending_shares: Cotas Finais
+    kinds:
+      fixed_investment: Renda Fixa
+      variable_investment: Renda Variável
+      stock: Ações
+      fii: FII
+      reit: REIT
+      fixed: Renda Fixa
+      fixed_international: Renda Fixa Internacional
+      stock_international: Ações Internacionais
+      crypto: Criptomoedas
+      other: Outros
+    buckets:
+      emergency: Reserva de emergência
+      freedom: Liberdade
+      cash: Caixa
+  layouts:
+    header:
+      zukunft: ZUKUNFT
+      shortcuts: Atalhos
+      accounts: Contas
+      cards: Cartões
+      categories: Categorias
+      financings: Financiamentos
+      investments: Investimentos
+      transferences: Transferências
+      edit_profile: Editar perfil
+      log_out: Sair
+  files:
+      upload:
+        success: Arquivo enviado com sucesso.
+      file_upload:
+        title: Upload de arquivo
+        origin_label: Origem do arquivo
+        upload_button: Enviar arquivo
+        account: Conta
+        success: Arquivo enviado com sucesso
+        failure: Ocorreu um erro ao enviar o arquivo
+        choose_origin: Por favor, escolha a origem do arquivo
+  date:
+    month_names: [~, Janeiro, Fevereiro, Março, Abril, Maio, Junho, Julho, Agosto, Setembro, Outubro, Novembro, Dezembro]
+    abbr_month_names: [~, Jan, Fev, Mar, Abr, Mai, Jun, Jul, Ago, Set, Out, Nov, Dez]
+  activerecord:
+    attributes:
+      transaction/recurrence:
+        one_time: "Eventual"
+        recurring: "Fixo"
+        installment: "Parcelado"
+      investments/investment:
+        kinds:
+          fii: "Fundos Imobiliários"
+          crypto: "Criptomoedas"
+          international: "Ações internacionais"
+          stock: "Ações nacionais"
+          reit: "REITs"
+          fixed: "Renda Fixa nacional"
+          fixed_international: "Renda Fixa internacional"
+          stock_international: "Ações internacionais"
+          other: "Outro"
