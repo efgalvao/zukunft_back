@@ -1,10 +1,10 @@
 module Account
   class AccountsController < ApplicationController
     before_action :authenticate_user!
-    before_action :set_account, only: %i[update destroy show]
+    before_action :set_account, only: %i[show update destroy consolidate_report]
 
     def index
-      @accounts = Account.where(user_id: current_user.id).except_card_accounts.order(name: :asc)
+      @accounts = AccountRepository.all_by_user(current_user.id)
 
       serialized_accounts = AccountSerializer.new(@accounts).serializable_hash[:data]
       render json: serialized_accounts, status: :ok
@@ -16,7 +16,7 @@ module Account
     end
 
     def create
-      @account = ::Account::CreateAccount.call(account_params)
+      @account = ::Accounts::Create.call(account_params)
 
       if @account.valid?
         serialized_account = AccountSerializer.new(@account).serializable_hash[:data]
@@ -27,7 +27,9 @@ module Account
     end
 
     def update
-      if @account.update(name: params[:account][:name], kind: params[:account][:kind])
+      @account = ::Accounts::Update.call(account_params.merge(id: params[:id], user_id: current_user.id))
+
+      if @account.errors.empty?
         serialized_account = AccountSerializer.new(@account).serializable_hash[:data]
         render json: serialized_account, status: :ok
       else
@@ -35,26 +37,30 @@ module Account
       end
     end
 
-    def brokers
-      @accounts = Account.where(user_id: current_user.id).broker_accounts.order(name: :asc)
-
-      serialized_accounts = AccountSerializer.new(@accounts).serializable_hash[:data]
-      render json: serialized_accounts, status: :ok
-    end
-
     def destroy
       @account.destroy
-      render json: { 'status': ' ok' }, status: :ok
+      head :no_content
+    end
+
+    def consolidate_report
+      report = Reports::ConsolidateAccountReport.call(@account, params[:date] || Date.current)
+      if report
+        serialized_report = AccountReportSerializer.new(report).serializable_hash[:data]
+        render json: serialized_report, status: :ok
+      else
+        render json: { error: 'Unable to consolidate report' }, status: :unprocessable_entity
+      end
     end
 
     private
 
     def set_account
-      @account = Account.find(params[:id])
+      @account = ::Account::Account.where(user_id: current_user.id).find_by(id: params[:id])
+      render json: { error: 'Not Found' }, status: :not_found unless @account
     end
 
     def account_params
-      params.require(:account).permit(:name, :balance, :kind).merge(user_id: current_user.id)
+      params.require(:account).permit(:id, :name, :balance, :type).merge(user_id: current_user.id)
     end
   end
 end

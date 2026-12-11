@@ -13,11 +13,17 @@ Rails.application.routes.draw do
     resources :categories, only: %i[index show create update destroy]
 
     scope module: 'account' do
-      resources :accounts do
+      resources :accounts, only: %i[index show create update destroy] do
+        member do
+          post :consolidate_report
+        end
 
-        resources :transactions, only: %i[index create update]
+        resources :transactions, only: %i[index create update] do
+          member do
+            post :anticipate
+          end
+        end
       end
-
     end
 
       resources :cards, except: %i[edit new]

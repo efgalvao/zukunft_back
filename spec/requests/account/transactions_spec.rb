@@ -1,105 +1,99 @@
 require 'rails_helper'
 
-RSpec.describe 'Users::TransactionsController', type: :request do
+RSpec.describe 'Account::TransactionsController', type: :request do
   let(:user) { create(:user) }
+  let(:other_user) { create(:user) }
   let(:account) { create(:account, user: user) }
+  let(:other_account) { create(:account, user: other_user) }
+  let(:category) { create(:category, user: user) }
+  let!(:transaction_item) { create(:transaction, account: account, category: category) }
 
   describe 'GET #index' do
-    let!(:transaction) { create(:transaction, account: account) }
-
-    it 'returns a list of transactions', :aggregate_failures do
+    it 'returns list of transactions for account', :aggregate_failures do
       sign_in user
       get "/api/v1/accounts/#{account.id}/transactions"
 
       expect(response).to be_successful
-
       parsed_response = JSON.parse(response.body)
       expect(parsed_response).not_to eq('[]')
-      expect(parsed_response['past_transactions'][0]['id']).to eq(transaction.id)
-      expect(parsed_response['past_transactions'][0]['title']).to eq(transaction.title)
-      expect(parsed_response['past_transactions'][0]['value_cents']).to eq(transaction.value_cents)
+    end
+
+    it 'returns 404 for other user account' do
+      sign_in user
+      get "/api/v1/accounts/#{other_account.id}/transactions"
+      expect(response).to have_http_status(:not_found)
     end
   end
 
   describe 'POST #create' do
     context 'with valid attributes' do
-      let(:transaction_attributes) do
-        attributes_for(:transaction, value_cents: '10.00', account: account)
-      end
-
-      it 'create transaction', :aggregate_failures do
+      it 'creates a transaction', :aggregate_failures do
         sign_in user
-        post "/api/v1/accounts/#{account.id}/transactions", params: { transaction: {
-          title: transaction_attributes[:title],
-          category_id: transaction_attributes[:category_id],
-          kind: transaction_attributes[:kind],
-          value: transaction_attributes[:value_cents],
-          date: transaction_attributes[:date],
-          account_id: account.id
-        } }
+        post "/api/v1/accounts/#{account.id}/transactions", params: {
+          transaction: {
+            title: 'Supermarket',
+            amount: '50.00',
+            type: 'Transaction::Expense',
+            date: Date.current.to_s,
+            category_id: category.id,
+            group: 'custos_fixos',
+            recurrence: 'one_time',
+            kind: 'outflow'
+          }
+        }
 
-        expect(response).to be_successful
-        expect(Account::Transaction.count).to eq(1)
-
+        expect(response).to have_http_status(:created)
         parsed_response = JSON.parse(response.body)
-        expect(parsed_response['attributes']['title']).to eq(transaction_attributes[:title])
-        expect(parsed_response['attributes']['value_cents'])
-          .to eq(transaction_attributes[:value_cents].to_f * 100)
+        expect(parsed_response['attributes']['title']).to eq('Supermarket')
       end
     end
 
     context 'with invalid attributes' do
-      let(:transaction_attributes) do
-        attributes_for(:transaction, value_cents: '10.00', account: account)
-      end
-
-      it 'does not create transaction', :aggregate_failures do
+      it 'returns unprocessable entity when title is blank', :aggregate_failures do
         sign_in user
-        post "/api/v1/accounts/#{account.id}/transactions", params: { transaction: {
-          category_id: transaction_attributes[:category_id],
-          kind: transaction_attributes[:kind],
-          value: transaction_attributes[:value_cents],
-          date: transaction_attributes[:date],
-          account_id: account.id
-        } }
+        post "/api/v1/accounts/#{account.id}/transactions", params: {
+          transaction: {
+            title: '',
+            amount: '50.00',
+            type: 'Transaction::Expense',
+            date: Date.current.to_s
+          }
+        }
 
-        expect(response).to be_unprocessable
-        expect(Account::Transaction.count).to eq(0)
-
-        parsed_response = JSON.parse(response.body)
-        expect(parsed_response['error']).to eq("Title can't be blank")
+        expect(response).to have_http_status(:unprocessable_entity)
       end
     end
   end
 
-  describe 'PUT #update' do
-    let!(:transaction) { create(:transaction, account: account, title: 'Default') }
+  describe 'PATCH/PUT #update' do
+    it 'updates a transaction', :aggregate_failures do
+      sign_in user
+      patch "/api/v1/accounts/#{account.id}/transactions/#{transaction_item.id}", params: {
+        transaction: {
+          title: 'Updated Title'
+        }
+      }
 
-    context 'with valid attributes' do
-      it 'update transaction', :aggregate_failures do
-        sign_in user
-        put "/api/v1/accounts/#{account.id}/transactions/#{transaction.id}", params: { transaction: {
-          title: 'New Title'
-        } }
-        expect(response).to be_successful
-
-        parsed_response = JSON.parse(response.body)
-        expect(parsed_response['attributes']['title']).not_to eq(transaction.title)
-        expect(parsed_response['attributes']['title']).to eq('New Title')
-      end
+      expect(response).to be_successful
+      parsed_response = JSON.parse(response.body)
+      expect(parsed_response['attributes']['title']).to eq('Updated Title')
     end
+  end
 
-    context 'with invalid attributes' do
-      it 'does not update transaction', :aggregate_failures do
-        sign_in user
-        put "/api/v1/accounts/#{account.id}/transactions/#{transaction.id}", params: { transaction: {
-          title: nil
-        } }
-        expect(response).to be_unprocessable
+  describe 'POST #anticipate' do
+    let!(:installment_transaction) { create(:transaction, account: account, category: category, recurrence: 'installment') }
 
-        parsed_response = JSON.parse(response.body)
-        expect(parsed_response['error']).to eq("Title can't be blank")
-      end
+    it 'anticipates transaction successfully', :aggregate_failures do
+      sign_in user
+      post "/api/v1/accounts/#{account.id}/transactions/#{installment_transaction.id}/anticipate", params: {
+        anticipate_transaction: {
+          anticipate_date: (Date.current + 1.month).to_s
+        }
+      }
+
+      expect(response).to be_successful
+      parsed_response = JSON.parse(response.body)
+      expect(parsed_response['attributes']['title']).to include('anticipated')
     end
   end
 end

@@ -1,6 +1,6 @@
 module Account
   class AccountReportSerializer
     include JSONAPI::Serializer
-    attributes :incomes_cents, :expenses_cents, :invested_cents, :final_balance_cents, :total_balance_cents, :dividends_cents, :date
+    attributes :initial_account_balance, :final_account_balance, :month_balance, :month_income, :month_expense, :month_invested, :month_earnings, :invoice_payment, :date, :reference
   end
 end

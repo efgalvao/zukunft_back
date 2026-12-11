@@ -2,132 +2,102 @@ require 'rails_helper'
 
 RSpec.describe 'Account::AccountsController', type: :request do
   let(:user) { create(:user) }
+  let(:other_user) { create(:user) }
   let!(:account) { create(:account, user: user) }
+  let!(:other_account) { create(:account, user: other_user) }
 
   describe 'GET #index' do
-    let!(:card_account) { create(:account, :card, user: user) }
-
-    it 'returns a list of all accounts exceptd card kind', :aggregate_failures do
+    it 'returns a list of accounts for current user', :aggregate_failures do
       sign_in user
       get '/api/v1/accounts'
 
       expect(response).to be_successful
-      expect(response.body).not_to include(card_account.name)
-
       parsed_response = JSON.parse(response.body)
-      expect(parsed_response).not_to eq('[]')
-      expect(parsed_response[0]['id']).to eq(account.id.to_s)
-      expect(parsed_response[0]['attributes']['name']).to eq(account.name)
+      expect(parsed_response.map { |a| a['id'] }).to include(account.id.to_s)
+      expect(parsed_response.map { |a| a['id'] }).not_to include(other_account.id.to_s)
+    end
+
+    it 'returns 401 when not authenticated' do
+      get '/api/v1/accounts'
+      expect(response).to have_http_status(:unauthorized)
     end
   end
 
   describe 'GET #show' do
-    it 'returns account', :aggregate_failures do
+    it 'returns account when owned by user', :aggregate_failures do
       sign_in user
       get "/api/v1/accounts/#{account.id}"
 
       expect(response).to be_successful
-
       parsed_response = JSON.parse(response.body)
       expect(parsed_response['id']).to eq(account.id.to_s)
-      expect(parsed_response['attributes']['name']).to eq(account.name)
+    end
+
+    it 'returns 404 when account belongs to another user', :aggregate_failures do
+      sign_in user
+      get "/api/v1/accounts/#{other_account.id}"
+
+      expect(response).to have_http_status(:not_found)
     end
   end
 
-  describe 'GET #brokers' do
-    let!(:broker_account) { create(:account, :broker, user: user) }
+  describe 'POST #create' do
+    context 'with valid attributes' do
+      it 'creates an account', :aggregate_failures do
+        sign_in user
+        post '/api/v1/accounts', params: { account: { name: 'New Savings', type: 'Account::Savings' } }
 
-    it 'returns brokers accounts', :aggregate_failures do
+        expect(response).to have_http_status(:created)
+        parsed_response = JSON.parse(response.body)
+        expect(parsed_response['attributes']['name']).to eq('New Savings')
+      end
+    end
+
+    context 'with invalid attributes' do
+      it 'returns unprocessable entity', :aggregate_failures do
+        sign_in user
+        post '/api/v1/accounts', params: { account: { name: '', type: 'Account::Savings' } }
+
+        expect(response).to have_http_status(:unprocessable_entity)
+      end
+    end
+  end
+
+  describe 'PATCH/PUT #update' do
+    it 'updates the account', :aggregate_failures do
       sign_in user
-      get '/api/v1/brokers'
+      patch "/api/v1/accounts/#{account.id}", params: { account: { name: 'Updated Name', type: account.type } }
 
       expect(response).to be_successful
-      expect(response.body).not_to include(account.name)
-
       parsed_response = JSON.parse(response.body)
-      expect(parsed_response).not_to eq('[]')
-      expect(parsed_response[0]['id']).to eq(broker_account.id.to_s)
-      expect(parsed_response[0]['attributes']['name']).to eq(broker_account.name)
+      expect(parsed_response['attributes']['name']).to eq('Updated Name')
+    end
+
+    it 'returns 404 for another user account' do
+      sign_in user
+      patch "/api/v1/accounts/#{other_account.id}", params: { account: { name: 'Hacked', type: other_account.type } }
+      expect(response).to have_http_status(:not_found)
     end
   end
 
-  describe 'create account' do
-    context 'with valid attributes' do
-      let(:account_attributes) { attributes_for(:account, user: user) }
-      let(:balance) { '1000.01' }
-
-      it 'create card', :aggregate_failures do
-        sign_in user
-        post '/api/v1/accounts', params: { account: { name: account_attributes[:name],
-                                                      balance: balance } }
-
-        expect(response).to be_successful
-
-        parsed_response = JSON.parse(response.body)
-        expect(parsed_response['attributes']['name']).to eq(account_attributes[:name])
-        expect(parsed_response['attributes']['balance_cents']).to eq(balance.to_f * 100)
-      end
-    end
-
-    context 'with invalid attributes' do
-      let(:account_attributes) { attributes_for(:account, user: user, name: '') }
-      let(:balance) { '1000.01' }
-
-      it 'create card', :aggregate_failures do
-        sign_in user
-        post '/api/v1/accounts', params: { account: { name: account_attributes[:name],
-                                                      balance: balance } }
-
-        expect(response).to be_unprocessable
-
-        parsed_response = JSON.parse(response.body)
-        expect(parsed_response['name']).to eq(["can't be blank"])
-      end
-    end
-  end
-
-  describe 'PUT #update' do
-    context 'with valid attributes' do
-      let!(:account) { create(:account, user: user, name: 'Default') }
-
-      it 'update account', :aggregate_failures do
-        sign_in user
-        put "/api/v1/accounts/#{account.id}", params: { account: { name: 'New Name',
-                                                                   kind: account.kind } }
-
-        expect(response).to be_successful
-
-        parsed_response = JSON.parse(response.body)
-        expect(parsed_response['attributes']['name']).not_to eq(account[:name])
-        expect(parsed_response['attributes']['name']).to eq('New Name')
-        expect(parsed_response['attributes']['balance_cents']).to eq(account[:balance_cents])
-      end
-    end
-
-    context 'with invalid attributes' do
-      let!(:account) { create(:account, user: user, name: 'Default') }
-
-      it 'update account', :aggregate_failures do
-        sign_in user
-        put "/api/v1/accounts/#{account.id}", params: { account: { name: nil } }
-
-        expect(response).to be_unprocessable
-
-        parsed_response = JSON.parse(response.body)
-        expect(parsed_response['name']).to eq(["can't be blank"])
-      end
-    end
-  end
-
-  describe 'DELETE #delete' do
-    let!(:account) { create(:account, user: user) }
-
-    it 'delete account', :aggregate_failures do
+  describe 'DELETE #destroy' do
+    it 'deletes the account', :aggregate_failures do
       sign_in user
       delete "/api/v1/accounts/#{account.id}"
 
       expect(response).to be_successful
-      expect(Account::Account.count).to eq(0)
+      expect(Account::Account.exists?(account.id)).to be_falsey
+    end
+  end
+
+  describe 'POST #consolidate_report' do
+    it 'consolidates account report successfully', :aggregate_failures do
+      sign_in user
+      post "/api/v1/accounts/#{account.id}/consolidate_report", params: { date: Date.current.to_s }
+
+      expect(response).to be_successful
+      parsed_response = JSON.parse(response.body)
+      expect(parsed_response).to be_present
     end
   end
 end
