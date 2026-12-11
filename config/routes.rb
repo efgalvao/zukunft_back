@@ -37,7 +37,25 @@ Rails.application.routes.draw do
     end
 
     scope module: 'investments' do
-      resources :investments, except: %i[destroy new]
+      resources :investments, only: %i[index show create update] do
+        member do
+          post :update_quote
+          post :liquidate
+        end
+
+        resources :negotiations, only: %i[index create]
+        resources :positions, only: %i[index create]
+        resources :dividends, only: %i[index create]
+        resources :interest_on_equities, only: %i[index create]
+      end
+    end
+
+    namespace :portfolio do
+      resources :targets, only: %i[index create] do
+        collection do
+          match :update, via: %i[patch put]
+        end
+      end
     end
 
     # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html

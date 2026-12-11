@@ -10,9 +10,7 @@ module Investments
 
     # `type` colide semanticamente com o `type` do JSON:API (nível do recurso),
     # então o STI é exposto como investment_type.
-    attribute :investment_type do |inv|
-      inv.type
-    end
+    attribute :investment_type, &:type
 
     attribute :display_name do |inv|
       if inv.name.length <= 7 || variable?(inv)
@@ -55,10 +53,9 @@ module Investments
       end
     end
 
-    belongs_to :account
-
+    # `account` não é serializado: o vínculo já é exposto por `account_id`.
     link :self do |inv|
-      "/investments/#{inv.id}"
+      "/api/v1/investments/#{inv.id}"
     end
 
     class << self

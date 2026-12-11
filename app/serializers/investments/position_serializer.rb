@@ -5,7 +5,7 @@ module Investments
     set_type :position
 
     # Date serializa em ISO 8601 ("2026-12-10"); o front formata.
-    attributes :date
+    attributes :date, :shares
 
     # String decimal com 2 casas ("1234.50"), mesmo padrão do InvestmentSerializer.
     attribute :amount do |position|

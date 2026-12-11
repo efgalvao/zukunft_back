@@ -12,6 +12,7 @@ pt-BR:
       blank: "não pode ficar em branco"
       not_a_number: "não é um número"
       greater_than_or_equal_to: "deve ser maior ou igual a %{count}"
+      taken: "já está em uso"
   parcel: Parcela
   buttons:
     save: Salvar
@@ -345,6 +346,9 @@ pt-BR:
   investments:
     invest_negotiation: Investimento
     redeem_negotiation: Resgate
+    errors:
+      fetch_quote_error: Não foi possível buscar a cotação para este ticker
+      invalid_negotiation_kind: Tipo de negociação inválido (use buy, sell ou liquidate)
     earnings:
       dividend: Dividendo
       interest_on_equity: Juros sobre capital próprio

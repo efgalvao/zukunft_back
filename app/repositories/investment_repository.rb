@@ -4,11 +4,18 @@ module InvestmentRepository
   def all(user_id)
     Investments::Investment.joins(:account)
                            .includes(:account)
-                           .where(account: { user_id: user_id }, released: false)
+                           .where(accounts: { user_id: user_id }, released: false)
   end
 
   def find(id)
     Investments::Investment.find(id)
+  end
+
+  # Busca escopada ao dono do investimento (via conta). Retorna nil quando o
+  # investimento não existe ou pertence a outro usuário, permitindo responder 404.
+  def find_for_user(id, user_id)
+    Investments::Investment.joins(:account)
+                           .find_by(id: id, accounts: { user_id: user_id })
   end
 
   def positions_for(investment)
