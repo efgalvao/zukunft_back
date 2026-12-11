@@ -1,23 +1,16 @@
 module Account
   class AccountSerializer
     include JSONAPI::Serializer
-    attributes :id, :name, :balance_cents, :kind, :updated_at, :balance_plus_invested_cents,
-               :invested_cents, :current_invested_cents
+    set_type :account
 
-    attribute :balance_plus_invested_cents do |object|
-      object.treasuries.where(released: false).sum(:current_value_cents) +
-        object.stocks.sum(:current_total_value_cents) +
-        object.balance_cents
-    end
+      attributes :name, :user_id
 
-    attribute :invested_cents do |object|
-      object.stocks.sum(:invested_value_cents) +
-        object.treasuries.sum(:invested_value_cents)
-    end
+      attribute :account_type do |account|
+        account.type
+      end
 
-    attribute :current_invested_cents do |object|
-      object.stocks.sum(:current_total_value_cents) +
-        object.treasuries.sum(:current_value_cents)
-    end
+      attribute :balance do |account|
+        ActiveSupport::NumberHelper.number_to_rounded(account.balance || 0, precision: 2, delimiter: '')
+      end
   end
 end

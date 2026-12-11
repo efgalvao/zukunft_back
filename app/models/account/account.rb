@@ -1,23 +1,41 @@
 module Account
   class Account < ApplicationRecord
     belongs_to :user
-
-    has_many :reports, class_name: 'Account::AccountReport', dependent: :destroy
-    has_many :transactions, class_name: 'Account::Transaction', dependent: :destroy
-    has_many :stocks, class_name: 'Investments::Stock::Stock', dependent: :destroy
-    has_many :treasuries, class_name: 'Investments::Treasury::Treasury', dependent: :destroy
-
-    enum kind: { savings: 0, broker: 1, card: 2 }
-
-    scope :card_accounts, -> { where(kind: 'card') }
-    scope :except_card_accounts, -> { where.not(kind: 'card') }
-    scope :broker_accounts, -> { where(kind: 'broker') }
-
+    has_many :account_reports, class_name: 'Account::AccountReport', dependent: :destroy
+    has_many :transactions, class_name: 'Transaction', dependent: :destroy
+        has_many :investments, class_name: 'Investments::Investment',
+             foreign_key: :account_id, dependent: :destroy
     validates :name, presence: true, uniqueness: { scope: :user_id }
-    validates :kind, presence: true
 
     def current_report
-      reports.find_by(date: Date.current.beginning_of_month..Date.current.end_of_month)
+      current_report = account_reports.find_by(reference: Time.zone.now.strftime('%m%y'))
+      return Reports::CreateAccountReport.create_report(id) if current_report.nil?
+
+      current_report
+    end
+
+    def month_report(reference)
+      account_reports.find_by(reference: reference.strftime('%m%y'))
+    end
+
+    def investments?
+      investments.any?
+    end
+
+    def broker_with_investment?
+      type == 'Account::Broker' && investments?
+    end
+
+    def formated_type
+      {
+        'Account::Card' => 'card',
+        'Account::Savings' => 'savings',
+        'Account::Broker' => 'broker'
+      }.fetch(type, 'unknown')
+    end
+
+    def card?
+      type == 'Account::Card'
     end
   end
 end

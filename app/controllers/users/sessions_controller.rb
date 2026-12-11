@@ -8,31 +8,29 @@ module Users
 
     private
 
-    def respond_with(current_user, _opts = {})
+    def respond_with(resource, _opts = {})
       render json: {
-        status: {
-          code: 200, message: 'Logged in successfully.',
-          data: { user: current_user }
-        }
+        status: { code: 200, message: 'Login realizado com sucesso.' },
+        user: { id: resource.id, name: resource.name, email: resource.email }
       }, status: :ok
     end
 
     def respond_to_on_destroy
-      if request.headers['Authorization'].present?
-        jwt_payload = JWT.decode(request.headers['Authorization'].split(' ').last,
-                                 ENV['JWT_SECRET_KEY']).first
-        current_user = User.find(jwt_payload['sub'])
-      end
+      # if request.headers['Authorization'].present?
+      #   jwt_payload = JWT.decode(request.headers['Authorization'].split(' ').last,
+      #                            ENV['JWT_SECRET_KEY']).first
+      #   current_user = User.find(jwt_payload['sub'])
+      # end
 
       if current_user
         render json: {
           status: 200,
-          message: 'Logged out successfully.'
+          message: 'Logout realizado com sucesso.'
         }, status: :ok
       else
         render json: {
           status: 401,
-          message: "Couldn't find an active session."
+          message: 'Sessão não encontrada.'
         }, status: :unauthorized
       end
     end

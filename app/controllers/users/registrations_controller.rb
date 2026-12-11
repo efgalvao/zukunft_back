@@ -2,21 +2,18 @@
 
 module Users
   class RegistrationsController < Devise::RegistrationsController
-    include RackSessionsFix
     respond_to :json
 
     private
 
-    def respond_with(current_user, _opts = {})
+    def respond_with(resource, _opts = {})
       if resource.persisted?
         render json: {
-          status: { code: 200, message: 'Signed up successfully.' },
-          data: current_user
-        }
+          message: 'Usuário criado com sucesso.',
+          user: { id: resource.id, name: resource.name, email: resource.email }
+        }, status: :created
       else
-        render json: {
-          status: { message: "User couldn't be created successfully." }
-        }, status: :unprocessable_entity
+        render json: { errors: resource.errors.full_messages }, status: :unprocessable_entity
       end
     end
   end

@@ -1,6 +1,11 @@
 # Created by https://www.toptal.com/developers/gitignore/api/rails,visualstudiocode,dotenv,git
 # Edit at https://www.toptal.com/developers/gitignore?templates=rails,visualstudiocode,dotenv,git
 
+LEGACY_SPEC.md
+api-contract.md
+.clinerules
+.geminiignore
+.clineignore
 ### dotenv ###
 .env
 
