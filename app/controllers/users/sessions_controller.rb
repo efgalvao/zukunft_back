@@ -16,13 +16,12 @@ module Users
     end
 
     def respond_to_on_destroy
-      # if request.headers['Authorization'].present?
-      #   jwt_payload = JWT.decode(request.headers['Authorization'].split(' ').last,
-      #                            ENV['JWT_SECRET_KEY']).first
-      #   current_user = User.find(jwt_payload['sub'])
-      # end
+      # O Devise encerra a sessão/Warden antes deste callback, então `current_user`
+      # já chega nil. Identificamos o usuário pelo token do header (o middleware do
+      # devise-jwt já validou e revogou esse token nesta requisição).
+      user = user_from_token
 
-      if current_user
+      if user
         render json: {
           status: 200,
           message: 'Logout realizado com sucesso.'
@@ -33,6 +32,16 @@ module Users
           message: 'Sessão não encontrada.'
         }, status: :unauthorized
       end
+    end
+
+    def user_from_token
+      token = request.headers['Authorization'].to_s.split(' ').last
+      return if token.blank?
+
+      payload = JWT.decode(token, ENV.fetch('JWT_SECRET_KEY'), true, { algorithm: 'HS256' }).first
+      User.find_by(id: payload['sub'])
+    rescue JWT::DecodeError, KeyError
+      nil
     end
   end
 end

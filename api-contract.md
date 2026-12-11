@@ -12,6 +12,51 @@ Todos os endpoints exigem autenticação via token JWT ou sessão fornecida pelo
 Authorization: Bearer <seu_token_jwt>
 ```
 
+## 0. Autenticação (Login / Logout)
+
+O login/logout é feito pelo Devise, **fora** do prefixo `/api/v1`. A chave de autenticação é o **`username`** (`config.authentication_keys = [:username]` em `config/initializers/devise.rb`), não o e-mail. O sucesso devolve um JWT no header `Authorization` (`Bearer <token>`, validade de 1 dia); o `jti` do token é a coluna `users.jti` (`Devise::JWT::RevocationStrategies::JTIMatcher`).
+
+### 1. Login
+- **Método**: `POST`
+- **URL**: `/login`
+- **Headers**: `Content-Type: application/json`
+- **Request Body**:
+  ```json
+  { "user": { "username": "maria", "password": "123456" } }
+  ```
+- **Response Success (200 OK)**:
+  ```http
+  Authorization: Bearer eyJhbGciOiJIUzI1NiJ9...
+  ```
+  ```json
+  {
+    "status": { "code": 200, "message": "Login realizado com sucesso." },
+    "user": { "id": 1, "name": "Maria Silva", "email": "maria@example.com" }
+  }
+  ```
+- **Response Error (401 Unauthorized)** — username inexistente ou senha inválida:
+  ```json
+  { "error": "Username ou senha inválidos." }
+  ```
+- **Response Error (500 Internal Server Error)** — quando a coluna `users.jti` não existe no banco (`NameError (undefined local variable or method 'jti')`). A regularização está em `db/fixes/20261211_add_users_jti.sql`.
+
+### 2. Logout
+- **Método**: `DELETE`
+- **URL**: `/logout`
+- **Headers**:
+  ```http
+  Authorization: Bearer <seu_token_jwt>
+  ```
+- **Response Success (200 OK)**:
+  ```json
+  { "status": 200, "message": "Logout realizado com sucesso." }
+  ```
+- **Response Error (401 Unauthorized)** — token ausente, inválido ou já revogado:
+  ```json
+  { "status": 401, "message": "Sessão não encontrada." }
+  ```
+- **Efeito colateral**: o token enviado é revogado (o `users.jti` é rotacionado), portanto não pode ser reutilizado.
+
 ---
 
 ## 1. Categorias

@@ -1,5 +1,8 @@
 class CreateAccountReports < ActiveRecord::Migration[7.0]
   def change
+    # Bancos legados já possuem a tabela: nada a fazer.
+    return if table_exists?(:account_reports)
+
     create_table :account_reports do |t|
       t.references :account, null: false, foreign_key: true
       t.date :date

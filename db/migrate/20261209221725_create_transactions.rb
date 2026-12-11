@@ -1,5 +1,8 @@
 class CreateTransactions < ActiveRecord::Migration[7.0]
   def change
+    # Bancos legados já possuem a tabela: nada a fazer.
+    return if table_exists?(:transactions)
+
     create_table :transactions do |t|
       t.references :account, null: false, index: true
       t.references :account_report, null: true, index: true
@@ -11,6 +14,7 @@ class CreateTransactions < ActiveRecord::Migration[7.0]
       t.timestamps
       t.integer :group
       t.string :type
-      t.integer :recurrence, default: 0, null: false    end
+      t.integer :recurrence, default: 0, null: false
+    end
   end
 end

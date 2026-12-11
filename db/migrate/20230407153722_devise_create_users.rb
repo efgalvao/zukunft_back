@@ -2,6 +2,10 @@
 
 class DeviseCreateUsers < ActiveRecord::Migration[7.0]
   def change
+    # Bancos legados já possuem a tabela (e os índices): nada a fazer.
+    # Ver db/fixes/20261211_add_users_jti.sql para o histórico da coluna jti.
+    return if table_exists?(:users)
+
     create_table :users do |t|
       t.string :name, null: false
       t.string :username, null: false, unique: true
@@ -38,8 +42,8 @@ class DeviseCreateUsers < ActiveRecord::Migration[7.0]
       t.timestamps null: false
     end
 
-    add_index :users, :email,                unique: true
-    add_index :users, :reset_password_token, unique: true
+    add_index :users, :email,                unique: true, if_not_exists: true
+    add_index :users, :reset_password_token, unique: true, if_not_exists: true
     # add_index :users, :confirmation_token,   unique: true
     # add_index :users, :unlock_token,         unique: true
   end
