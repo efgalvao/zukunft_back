@@ -1,0 +1,9 @@
+{
+  "name": "zukunft_back",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Dependências de runtime para geração de PDF via Grover (Puppeteer/Chromium)",
+  "dependencies": {
+    "puppeteer": "24.40.0"
+  }
+}
