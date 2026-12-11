@@ -1,4 +1,4 @@
-# API Contract - Categorias, Contas, Transações, Cartões e Faturas (Fatias 2, 3 e 4)
+# API Contract - Categorias, Contas, Transações, Cartões, Faturas e Transferências (Fatias 2, 3, 4 e 5)
 
 ## Visão Geral
 Esta seção documenta a API REST para gerenciamento de **Categorias**, **Contas** e **Transações** do sistema Zukunft.
@@ -327,4 +327,79 @@ filtradas por `current_user`: cartão de outro usuário (ou `sender_id` de outro
   - `{"error": "Unable to process invoice payment"}` (falha ao processar o pagamento)
 - **Response Error (404 Not Found)**: `{"error": "Not Found"}` (cartão de outro usuário/inexistente ou conta
   pagadora `sender_id` de outro usuário/inexistente)
+- **Response Error (401 Unauthorized)**
+
+---
+
+## 5. Transferências
+
+### 1. Listar Transferências
+- **Método**: `GET`
+- **URL**: `/api/v1/transferences`
+- **Observações**: retorna apenas as transferências do `current_user`, ordenadas por `date` **decrescente**
+  (mais recentes primeiro).
+- **Response Success (200 OK)**:
+  ```json
+  [
+    {
+      "id": "7",
+      "type": "transference",
+      "attributes": {
+        "sender_id": 1,
+        "receiver_id": 2,
+        "user_id": 1,
+        "date": "2026-12-11",
+        "amount": "100.00",
+        "sender_name": "Conta Corrente",
+        "receiver_name": "Poupança"
+      }
+    }
+  ]
+  ```
+- **Response Error (401 Unauthorized)**: `{"error": "You need to sign in or sign up before continuing."}`
+
+### 2. Criar Transferência
+- **Método**: `POST`
+- **URL**: `/api/v1/transferences`
+- **Request Body**:
+  ```json
+  {
+    "transference": {
+      "sender_id": 1,
+      "receiver_id": 2,
+      "amount": "100.00",
+      "date": "2026-12-11"
+    }
+  }
+  ```
+- **Observações**:
+  - `user_id` é injetado do `current_user` (valores enviados no payload são ignorados).
+  - `sender_id` e `receiver_id` precisam existir **e pertencer ao `current_user`** (caso contrário `404`).
+  - `date` é opcional (default: data atual).
+  - Processamento via `Transferences::ProcessRequest`: cria 2 `Transaction::Transference` (saída na conta
+    `sender_id` e entrada na conta `receiver_id`) e atualiza o saldo das duas contas.
+- **Response Success (201 Created)**:
+  ```json
+  {
+    "id": "8",
+    "type": "transference",
+    "attributes": {
+      "sender_id": 1,
+      "receiver_id": 2,
+      "user_id": 1,
+      "date": "2026-12-11",
+      "amount": "100.00",
+      "sender_name": "Conta Corrente",
+      "receiver_name": "Poupança"
+    }
+  }
+  ```
+- **Response Error (422 Unprocessable Entity)**:
+  - `{"error": "Amount must be greater than 0"}` (`amount` vazio, não numérico ou menor/igual a zero)
+  - `{"error": "Accounts must be different"}` (`sender_id` igual a `receiver_id`)
+  - `{"error": "Sender can't be blank"}` (`sender_id` ausente)
+  - `{"error": "Receiver can't be blank"}` (`receiver_id` ausente)
+  - `{"error": "Unable to process transference"}` (falha ao processar a transferência)
+- **Response Error (404 Not Found)**: `{"error": "Not Found"}` (conta `sender_id`/`receiver_id` inexistente ou
+  de outro usuário)
 - **Response Error (401 Unauthorized)**

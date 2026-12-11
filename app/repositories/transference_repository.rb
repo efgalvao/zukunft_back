@@ -1,11 +1,12 @@
 module TransferenceRepository
   module_function
 
-  def all(user_id, limit = 10)
-    Transference.where(user_id: user_id)
-                .includes(:sender, :receiver)
-                .order(date: :desc)
-                .limit(limit)
+  def all(user_id, limit: 10)
+    scope = Transference.where(user_id: user_id)
+                        .includes(:sender, :receiver)
+                        .order(date: :desc)
+
+    limit ? scope.limit(limit) : scope
   end
 
   def find_by(params)

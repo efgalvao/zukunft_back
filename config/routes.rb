@@ -30,6 +30,8 @@ Rails.application.routes.draw do
       resource :invoice, only: %i[create]
     end
 
+    resources :transferences, only: %i[index create]
+
   scope module: 'investments' do
     resources :investments, except: [:destroy, :new] do
     end
