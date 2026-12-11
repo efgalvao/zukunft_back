@@ -11,6 +11,8 @@ module Payments
 
     def call
       payment_repository.create!(payment_attributes)
+    rescue ActiveRecord::RecordInvalid => e
+      e.record
     rescue StandardError
       Financings::Payment.new
     end

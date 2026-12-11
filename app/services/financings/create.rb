@@ -13,6 +13,8 @@ module Financings
 
     def call
       FinancingRepository.create!(financing_attributes)
+    rescue ActiveRecord::RecordInvalid => e
+      e.record
     rescue StandardError
       Financings::Financing.new
     end

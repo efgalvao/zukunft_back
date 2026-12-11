@@ -12,6 +12,8 @@ module Payments
 
     def call
       update_payment
+    rescue ActiveRecord::RecordInvalid => e
+      e.record
     end
 
     private

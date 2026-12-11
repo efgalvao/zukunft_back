@@ -32,15 +32,17 @@ Rails.application.routes.draw do
 
     resources :transferences, only: %i[index create]
 
-  scope module: 'investments' do
-    resources :investments, except: [:destroy, :new] do
+    resources :financings, only: %i[index show create update destroy] do
+      resources :payments, only: %i[create update destroy]
     end
-  end
 
+    scope module: 'investments' do
+      resources :investments, except: %i[destroy new]
+    end
 
-  # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
+    # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
 
-  # Defines the root path route ("/")
-  # root "articles#index"
+    # Defines the root path route ("/")
+    # root "articles#index"
   end
 end

@@ -9,7 +9,7 @@ class User < ApplicationRecord
 
   has_many :categories, dependent: :destroy
   has_many :accounts, class_name: 'Account::Account', dependent: :destroy
-  has_many :financings, dependent: :destroy
+  has_many :financings, class_name: 'Financings::Financing', dependent: :destroy
   has_many :user_reports, dependent: :destroy
 
   has_many :investments, through: :accounts

@@ -1,4 +1,4 @@
-# API Contract - Categorias, Contas, Transações, Cartões, Faturas e Transferências (Fatias 2, 3, 4 e 5)
+# API Contract - Categorias, Contas, Transações, Cartões, Faturas, Transferências, Financiamentos e Pagamentos (Fatias 2 a 6)
 
 ## Visão Geral
 Esta seção documenta a API REST para gerenciamento de **Categorias**, **Contas** e **Transações** do sistema Zukunft.
@@ -403,3 +403,169 @@ filtradas por `current_user`: cartão de outro usuário (ou `sender_id` de outro
 - **Response Error (404 Not Found)**: `{"error": "Not Found"}` (conta `sender_id`/`receiver_id` inexistente ou
   de outro usuário)
 - **Response Error (401 Unauthorized)**
+
+---
+
+## 6. Financiamentos e Pagamentos
+
+Todos os endpoints são filtrados por `current_user`: um financiamento (ou pagamento) de outro usuário responde
+`404 Not Found`. Sem autenticação a resposta é `401 Unauthorized` com
+`{"error": "You need to sign in or sign up before continuing."}`.
+
+Valores monetários são serializados como **string** com 2 casas decimais (ex.: `"1500.00"`) e `payment_date` no
+formato `"YYYY-MM-DD"`. **Não são calculados totais/saldos** (valor pendente, juros pagos, parcelas pendentes etc.);
+a API expõe apenas os dados cadastrados.
+
+### 1. Listar Financiamentos
+- **Método**: `GET`
+- **URL**: `/api/v1/financings`
+- **Observações**: retorna apenas os financiamentos do `current_user`, sem os pagamentos.
+- **Response Success (200 OK)**:
+  ```json
+  [
+    {
+      "id": "1",
+      "type": "financing",
+      "attributes": {
+        "name": "Financiamento da casa",
+        "installments": 240,
+        "user_id": 1,
+        "borrowed_value": "150000.00"
+      }
+    }
+  ]
+  ```
+- **Response Error (401 Unauthorized)**
+
+### 2. Detalhar Financiamento
+- **Método**: `GET`
+- **URL**: `/api/v1/financings/:id`
+- **Observações**: inclui os pagamentos do financiamento, ordenados por `payment_date` **decrescente**.
+- **Response Success (200 OK)**:
+  ```json
+  {
+    "id": "1",
+    "type": "financing",
+    "attributes": {
+      "name": "Financiamento da casa",
+      "installments": 240,
+      "user_id": 1,
+      "borrowed_value": "150000.00",
+      "payments": [
+        {
+          "id": "10",
+          "type": "payment",
+          "attributes": {
+            "financing_id": 1,
+            "ordinary": true,
+            "parcel": 1,
+            "paid_parcels": 1,
+            "payment_date": "2026-12-11",
+            "amortization": "500.00",
+            "interest": "1500.00",
+            "insurance": "50.00",
+            "fees": "25.00",
+            "adjustment": "0.00",
+            "monetary_correction": "0.00"
+          }
+        }
+      ]
+    }
+  }
+  ```
+- **Response Error (404 Not Found)**: `{"error": "Not Found"}` (inexistente ou de outro usuário)
+- **Response Error (401 Unauthorized)**
+
+### 3. Criar Financiamento
+- **Método**: `POST`
+- **URL**: `/api/v1/financings`
+- **Request Body**:
+  ```json
+  {
+    "financing": {
+      "name": "Financiamento da casa",
+      "borrowed_value": "150000.00",
+      "installments": 240
+    }
+  }
+  ```
+- **Observações**: `user_id` é injetado do `current_user` (valores enviados no payload são ignorados).
+- **Response Success (201 Created)**: (financiamento serializado, mesmo formato do item 1)
+- **Response Error (422 Unprocessable Entity)**:
+  - `{"name": ["não pode ficar em branco"]}` (`name` ausente/vazio)
+  - `{"installments": ["não é um número"]}` (`installments` vazio ou não numérico)
+  - `{"installments": ["deve ser maior ou igual a 0"]}` (`installments` negativo)
+- **Response Error (401 Unauthorized)**
+
+### 4. Atualizar Financiamento
+- **Método**: `PATCH` (ou `PUT`)
+- **URL**: `/api/v1/financings/:id`
+- **Request Body**: `{"financing": {"name": "Novo nome", "borrowed_value": "140000.00", "installments": 200}}`
+- **Observações**: apenas os campos enviados são alterados.
+- **Response Success (200 OK)**: (financiamento atualizado, mesmo formato do item 1)
+- **Response Error (422 Unprocessable Entity)**: mesmos casos do item 3
+- **Response Error (404 Not Found)**: `{"error": "Not Found"}` (inexistente ou de outro usuário)
+- **Response Error (401 Unauthorized)**
+
+### 5. Remover Financiamento
+- **Método**: `DELETE`
+- **URL**: `/api/v1/financings/:id`
+- **Observações**: remove também todos os pagamentos do financiamento (`dependent: :destroy`).
+- **Response Success (204 No Content)**
+- **Response Error (404 Not Found)**: `{"error": "Not Found"}` (inexistente ou de outro usuário)
+- **Response Error (401 Unauthorized)**
+
+
+### 6. Criar Pagamento
+- **Método**: `POST`
+- **URL**: `/api/v1/financings/:financing_id/payments`
+- **Request Body** (campos monetários são opcionais; default `"0.00"`):
+  ```json
+  {
+    "payment": {
+      "ordinary": true,
+      "paid_parcels": 1,
+      "payment_date": "2026-12-11",
+      "amortization": "500.00",
+      "interest": "1500.00",
+      "insurance": "50.00",
+      "fees": "25.00",
+      "adjustment": "0.00",
+      "monetary_correction": "0.00"
+    }
+  }
+  ```
+- **Observações**:
+  - `ordinary` é opcional (default `true`).
+  - `paid_parcels` é opcional (default `1`).
+  - `payment_date` é opcional (default: data atual).
+  - `parcel` **não é aceito** no payload: em pagamentos `ordinary` é calculado como o próximo número de parcela
+    (`última parcela ordinary + 1`, começando em `1`); em pagamentos não `ordinary` é `0`.
+  - O financiamento precisa existir **e pertencer ao `current_user`** (caso contrário `404`).
+- **Response Success (201 Created)**: (pagamento serializado, mesmo formato do item 2)
+- **Response Error (422 Unprocessable Entity)**:
+  - `{"paid_parcels": ["deve ser maior ou igual a 0"]}` (`paid_parcels` negativo)
+  - `{"paid_parcels": ["não é um número"]}` (`paid_parcels` não numérico)
+  - `{"payment_date": ["não pode ficar em branco"]}` (`payment_date` vazia/inválida)
+- **Response Error (404 Not Found)**: `{"error": "Not Found"}` (financiamento inexistente ou de outro usuário)
+- **Response Error (401 Unauthorized)**
+
+### 7. Atualizar Pagamento
+- **Método**: `PATCH` (ou `PUT`)
+- **URL**: `/api/v1/financings/:financing_id/payments/:id`
+- **Request Body**: `{"payment": {"amortization": "600.00", "interest": "1400.00"}}`
+- **Observações**: apenas os campos enviados são alterados; os demais mantêm o valor atual. `parcel` não é aceito.
+- **Response Success (200 OK)**: (pagamento atualizado, mesmo formato do item 2)
+- **Response Error (422 Unprocessable Entity)**: mesmos casos do item 6
+- **Response Error (404 Not Found)**: `{"error": "Not Found"}` (financiamento/pagamento inexistente, de outro
+  usuário ou pagamento pertencente a outro financiamento)
+- **Response Error (401 Unauthorized)**
+
+### 8. Remover Pagamento
+- **Método**: `DELETE`
+- **URL**: `/api/v1/financings/:financing_id/payments/:id`
+- **Response Success (204 No Content)**
+- **Response Error (404 Not Found)**: `{"error": "Not Found"}` (financiamento/pagamento inexistente, de outro
+  usuário ou pagamento pertencente a outro financiamento)
+- **Response Error (401 Unauthorized)**
+

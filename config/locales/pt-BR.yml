@@ -6,6 +6,12 @@ pt-BR:
     user:
       unauthenticated: Você precisa estar logado para acessar esta página.
       invalid: Email ou senha inválidos.
+  errors:
+    format: "%{attribute} %{message}"
+    messages:
+      blank: "não pode ficar em branco"
+      not_a_number: "não é um número"
+      greater_than_or_equal_to: "deve ser maior ou igual a %{count}"
   parcel: Parcela
   buttons:
     save: Salvar
