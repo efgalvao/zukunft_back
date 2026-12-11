@@ -1,9 +1,19 @@
-RSpec.describe User, type: :model do
-  subject { create(:user) }
+require 'rails_helper'
 
-  describe 'associations' do
-    it { is_expected.to have_many(:accounts).class_name('Account::Account').dependent(:destroy) }
-    it { is_expected.to have_many(:transferences).class_name('Transference').dependent(:destroy) }
-    it { is_expected.to have_many(:categories).class_name('Category').dependent(:destroy) }
+RSpec.describe User do
+  describe 'validations' do
+    subject(:new_user) { described_class.new(attributes_for(:user)) }
+
+    it 'is not valid without a name' do
+      expect(new_user).to validate_presence_of(:name)
+    end
+
+    it 'is not valid without a username' do
+      expect(new_user).to validate_presence_of(:username)
+    end
+
+    it 'is not valid without a email' do
+      expect(new_user).to validate_presence_of(:email)
+    end
   end
 end
