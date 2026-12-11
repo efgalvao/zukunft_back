@@ -1394,7 +1394,7 @@ Endpoints de leitura que alimentam a tela inicial (dashboard), os resumos mensai
   - O HTML de `app/views/home/month_report.html.erb` (layout `app/views/layouts/pdf.html.erb`) é renderizado no servidor e convertido em PDF via `Grover` (Chromium/Puppeteer).
   - O download é servido como anexo (`Content-Disposition: attachment`) com o nome `Resumo_DD_Mês_AAAA.pdf` (ex.: `Resumo_01_Dezembro_2026.pdf`).
   - O header `Content-Disposition` está exposto no CORS (`config/initializers/cors.rb`) para que o frontend possa ler o nome do arquivo.
-  - Dependência de runtime: Node.js com Puppeteer/Chromium disponível no ambiente (`Grover`).
+  - Dependência de runtime: Node.js (>= 18) com `puppeteer` (`24.40.0`, declarado no `package.json` da raiz, instalado via `npm install`) e Chromium disponível no ambiente (`Grover`). Sem isso o endpoint responde erro `500` com `Grover::DependencyError`.
 - **Exemplo de requisição (curl)**:
   ```bash
   curl -X GET "http://localhost:3000/api/v1/download_month_report?month=12&year=2026" \

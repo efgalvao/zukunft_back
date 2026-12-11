@@ -93,3 +93,67 @@ bin/rails runner 'File.binwrite("/tmp/grover_check.pdf", Grover.new("<h1>ok</h1>
 Ambientes que rodam a API (inclusive CI) precisam de `node`, `npm` e dos
 pacotes Node instalados; os request specs de `download_month_report` fazem stub
 do `Grover`, portanto não exigem o browser.
+
+## Deploy (Docker / Railway)
+
+A imagem de produção é construída pelo `Dockerfile` (Ruby 3.2.10 sobre Debian
+slim, com PostgreSQL client, Node 18 e Chromium do sistema para o Grover). O
+`railway.json` apenas aponta o builder para o `Dockerfile`; o deploy acontece no
+push para a branch `main`.
+
+A base é Debian (glibc) e não Alpine: o `Gemfile.lock` declara somente a
+plataforma `x86_64-linux`, então as gems nativas vêm pré-compiladas para glibc.
+
+### Variáveis de ambiente obrigatórias
+
+| Variável | Descrição |
+| --- | --- |
+| `DATABASE_URL` **ou** `PGHOST`/`PGPORT`/`PGUSER`/`PGPASSWORD`/`PGDATABASE` | conexão com o PostgreSQL (o plugin Postgres do Railway injeta as `PG*`; `DB_*` também é aceito) |
+| `JWT_SECRET_KEY` | chave usada pelo devise-jwt para assinar os tokens; sem ela o login falha |
+| `SECRET_KEY_BASE` **ou** `RAILS_MASTER_KEY` | segredo do Rails (`credentials.yml.enc` exige a master key) |
+| `INCOMES_CATEGORIES_IDS`, `EARNING_CATEGORY_ID` | usadas pelos services de categorização (ver seção do seed) |
+
+`PORT` é definida pela plataforma e lida pelo `config/puma.rb`. O `entrypoint.sh`
+valida as variáveis acima e aborta o boot com mensagem explícita se faltar
+alguma, em vez de subir e falhar no primeiro login.
+
+### Banco de dados no boot
+
+O `entrypoint.sh` roda `bundle exec rails db:prepare` antes de iniciar o servidor:
+cria o banco quando necessário e aplica as migrations pendentes. As migrations
+deste repositório são **idempotentes** (`table_exists?`/`column_exists?` antes de
+cada DDL), portanto também regularizam bancos legados com `schema_migrations`
+fora de sincronia, sem `PG::DuplicateTable`.
+
+### Build e execução local
+
+```bash
+docker build -t zukunft_back .
+
+docker run --rm -p 3000:3000 \
+  -e DATABASE_URL="postgres://my_user:my_password@host.docker.internal:5432/zukunft_prod" \
+  -e JWT_SECRET_KEY="sua_chave" \
+  -e SECRET_KEY_BASE="$(openssl rand -hex 64)" \
+  zukunft_back
+```
+
+O container **não** baixa o Chromium do Puppeteer (`PUPPETEER_SKIP_DOWNLOAD=true`):
+usa o `/usr/bin/chromium` da imagem, apontado por `PUPPETEER_EXECUTABLE_PATH` e
+lido no `config/initializers/grover.rb`, que também passa `--no-sandbox` e
+`--disable-dev-shm-usage` (necessários para rodar como root em container). Se o
+Chromium morrer por falta de memória em instâncias pequenas, acrescente
+`--single-process` à lista de `launch_args`.
+
+### Bancos criados antes da migration de `jti`
+
+Bancos gerados a partir de um schema antigo não têm a coluna `users.jti`. Neles o
+`POST /login` responde `500 NameError (undefined local variable or method 'jti')`.
+Para regularizar sem perder dados, rode uma única vez (o script é idempotente):
+
+```bash
+psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f db/fixes/20261211_add_users_jti.sql
+```
+
+O script adiciona a coluna, preenche um `jti` único por usuário, cria o índice
+único `index_users_on_jti` e registra a versão `20230407180345` em
+`schema_migrations`, deixando o banco igual ao `db/schema.rb`.
