@@ -10,6 +10,9 @@ require 'rspec/rails'
 require 'faker'
 require 'devise'
 require 'support/devise_helper'
+require 'support/category_helpers'
+require 'support/env_helpers'
+# Dir[Rails.root.join('spec', 'support', '**', '*.rb')].sort.each { |f| require f }
 # Add additional requires below this line. Rails is not loaded until this point!
 
 # Requires supporting ruby files with custom matchers and macros, etc, in

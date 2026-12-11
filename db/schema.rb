@@ -10,33 +10,47 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2023_11_11_233937) do
+ActiveRecord::Schema[7.0].define(version: 2026_12_09_221725) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "plpgsql"
 
   create_table "account_reports", force: :cascade do |t|
     t.bigint "account_id", null: false
-    t.integer "incomes_cents", default: 0, null: false
-    t.integer "expenses_cents", default: 0, null: false
-    t.integer "invested_cents", default: 0, null: false
-    t.integer "final_balance_cents", default: 0, null: false
-    t.integer "dividends_cents", default: 0, null: false
-    t.integer "total_balance_cents", default: 0, null: false
-    t.date "date", null: false
+    t.date "date"
+    t.decimal "initial_account_balance", precision: 15, scale: 2, default: "0.0", null: false
+    t.decimal "final_account_balance", precision: 15, scale: 2, default: "0.0", null: false
+    t.decimal "month_balance", precision: 15, scale: 2, default: "0.0", null: false
+    t.decimal "month_income", precision: 15, scale: 2, default: "0.0", null: false
+    t.decimal "month_expense", precision: 15, scale: 2, default: "0.0", null: false
+    t.decimal "month_invested", precision: 15, scale: 2, default: "0.0", null: false
+    t.decimal "month_earnings", precision: 15, scale: 2, default: "0.0", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "reference"
+    t.decimal "invoice_payment", precision: 10, scale: 2, default: "0.0"
     t.index ["account_id"], name: "index_account_reports_on_account_id"
   end
 
   create_table "accounts", force: :cascade do |t|
     t.string "name", null: false
     t.bigint "user_id", null: false
-    t.integer "balance_cents", default: 0, null: false
+    t.decimal "balance", precision: 15, scale: 2, default: "0.0", null: false
     t.integer "kind", default: 0, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "type"
     t.index ["name", "user_id"], name: "index_accounts_on_name_and_user_id", unique: true
     t.index ["user_id"], name: "index_accounts_on_user_id"
+  end
+
+  create_table "asset_class_targets", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.integer "kind", null: false
+    t.decimal "target_percentage", precision: 5, scale: 2, default: "0.0", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id", "kind"], name: "index_asset_class_targets_on_user_id_and_kind", unique: true
+    t.index ["user_id"], name: "index_asset_class_targets_on_user_id"
   end
 
   create_table "categories", force: :cascade do |t|
@@ -44,97 +58,141 @@ ActiveRecord::Schema[7.0].define(version: 2023_11_11_233937) do
     t.bigint "user_id", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.index ["name"], name: "index_categories_on_name", unique: true
     t.index ["user_id"], name: "index_categories_on_user_id"
   end
 
   create_table "dividends", force: :cascade do |t|
-    t.datetime "date"
-    t.integer "value_cents", default: 0, null: false
-    t.bigint "stock_id", null: false
+    t.bigint "investment_id", null: false
+    t.decimal "amount", precision: 15, scale: 2, default: "0.0", null: false
+    t.date "date", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.index ["stock_id"], name: "index_dividends_on_stock_id"
+    t.integer "shares"
+    t.index ["investment_id"], name: "index_dividends_on_investment_id"
   end
 
   create_table "financings", force: :cascade do |t|
     t.string "name", null: false
-    t.integer "borrowed_value_cents", default: 0, null: false
+    t.decimal "borrowed_value", precision: 15, scale: 2, default: "0.0", null: false
     t.integer "installments", default: 0, null: false
     t.bigint "user_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["user_id"], name: "index_financings_on_user_id"
   end
 
-  create_table "installments", force: :cascade do |t|
-    t.bigint "financing_id", null: false
-    t.boolean "ordinary", default: true
-    t.integer "parcel"
-    t.integer "paid_parcels", default: 1
-    t.date "payment_date"
-    t.integer "amortization_cents"
-    t.integer "interest_cents"
-    t.integer "insurance_cents"
-    t.integer "fees_cents", default: 2500
-    t.integer "monetary_correction_cents"
-    t.integer "adjustment_cents", default: 0
+  create_table "interest_on_equities", force: :cascade do |t|
+    t.bigint "investment_id", null: false
+    t.decimal "amount", precision: 15, scale: 2, null: false
+    t.date "date", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.index ["financing_id"], name: "index_installments_on_financing_id"
+    t.index ["investment_id"], name: "index_interest_on_equities_on_investment_id"
+  end
+
+  create_table "investments", force: :cascade do |t|
+    t.string "type", null: false
+    t.string "name", null: false
+    t.decimal "invested_amount", precision: 15, scale: 2, default: "0.0", null: false
+    t.decimal "current_amount", precision: 15, scale: 2, default: "0.0", null: false
+    t.boolean "released", default: false, null: false
+    t.bigint "account_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.integer "shares_total", default: 0
+    t.integer "kind", default: 7, null: false
+    t.integer "bucket", default: 0, null: false
+    t.index ["account_id"], name: "index_investments_on_account_id"
+  end
+
+  create_table "monthly_investments_reports", force: :cascade do |t|
+    t.bigint "investment_id", null: false
+    t.date "reference_date", null: false
+    t.integer "starting_shares", default: 0, null: false
+    t.decimal "starting_market_value", precision: 15, scale: 2, default: "0.0"
+    t.integer "shares_bought", default: 0, null: false
+    t.decimal "inflow_amount", precision: 15, scale: 2, default: "0.0"
+    t.decimal "outflow_amount", precision: 15, scale: 2, default: "0.0"
+    t.decimal "dividends_received", precision: 15, scale: 2, default: "0.0"
+    t.integer "shares_sold", default: 0, null: false
+    t.decimal "ending_market_value", precision: 15, scale: 2, default: "0.0"
+    t.decimal "accumulated_inflow_amount", precision: 15, scale: 2, default: "0.0"
+    t.decimal "average_purchase_price", precision: 15, scale: 4, default: "0.0"
+    t.decimal "monthly_appreciation_value", precision: 15, scale: 2, default: "0.0"
+    t.decimal "monthly_return_percentage", precision: 10, scale: 4, default: "0.0"
+    t.decimal "accumulated_return_percentage", precision: 12, scale: 4, default: "0.0"
+    t.decimal "portfolio_weight_percentage", precision: 6, scale: 3, default: "0.0"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["investment_id", "reference_date"], name: "index_monthly_investments_reports_on_investment_and_date", unique: true
+    t.index ["investment_id"], name: "index_monthly_investments_reports_on_investment_id"
   end
 
   create_table "negotiations", force: :cascade do |t|
-    t.string "kind"
+    t.string "negotiable_type", null: false
+    t.bigint "negotiable_id", null: false
     t.date "date"
-    t.integer "invested_cents", default: 0
-    t.integer "shares", default: 0
-    t.string "negotiable_type"
-    t.bigint "negotiable_id"
+    t.decimal "amount", precision: 15, scale: 2, default: "0.0", null: false
+    t.integer "shares", default: 0, null: false
+    t.integer "kind", default: 0
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["negotiable_type", "negotiable_id"], name: "index_negotiations_on_negotiable"
   end
 
-  create_table "prices", force: :cascade do |t|
-    t.date "date"
-    t.integer "value_cents", default: 0
-    t.string "priceable_type"
-    t.bigint "priceable_id"
+  create_table "payments", force: :cascade do |t|
+    t.bigint "financing_id", null: false
+    t.boolean "ordinary", default: true
+    t.integer "parcel", default: 0
+    t.integer "paid_parcels", default: 1
+    t.date "payment_date"
+    t.decimal "amortization", precision: 15, scale: 2, default: "0.0"
+    t.decimal "interest", precision: 15, scale: 2, default: "0.0"
+    t.decimal "insurance", precision: 15, scale: 2, default: "0.0"
+    t.decimal "fees", precision: 15, scale: 2, default: "0.0"
+    t.decimal "monetary_correction", precision: 15, scale: 2, default: "0.0"
+    t.decimal "adjustment", precision: 15, scale: 2, default: "0.0"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.index ["priceable_type", "priceable_id"], name: "index_prices_on_priceable"
+    t.index ["financing_id"], name: "index_payments_on_financing_id"
   end
 
-  create_table "stocks", force: :cascade do |t|
-    t.string "ticker", null: false
-    t.integer "invested_value_cents", default: 0, null: false
-    t.integer "current_value_cents", default: 0, null: false
-    t.integer "current_total_value_cents", default: 0, null: false
-    t.integer "shares_total", default: 0
-    t.bigint "account_id", null: false
+  create_table "positions", force: :cascade do |t|
+    t.string "positionable_type", null: false
+    t.bigint "positionable_id", null: false
+    t.date "date"
+    t.decimal "amount", precision: 15, scale: 2, default: "0.0", null: false
+    t.integer "shares", default: 0, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.index ["account_id"], name: "index_stocks_on_account_id"
+    t.index ["positionable_type", "positionable_id"], name: "index_positions_on_positionable"
   end
 
   create_table "transactions", force: :cascade do |t|
     t.bigint "account_id", null: false
+    t.bigint "account_report_id"
     t.bigint "category_id"
-    t.integer "value_cents", default: 0, null: false
+    t.decimal "amount", precision: 15, scale: 2, default: "0.0", null: false
     t.integer "kind", default: 0, null: false
     t.string "title", null: false
     t.date "date"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "group"
+    t.string "type"
+    t.integer "recurrence", default: 0, null: false
     t.index ["account_id"], name: "index_transactions_on_account_id"
+    t.index ["account_report_id"], name: "index_transactions_on_account_report_id"
     t.index ["category_id"], name: "index_transactions_on_category_id"
+    t.index ["recurrence"], name: "index_transactions_on_recurrence"
   end
 
   create_table "transferences", force: :cascade do |t|
     t.bigint "sender_id"
     t.bigint "receiver_id"
     t.bigint "user_id", null: false
-    t.date "date"
-    t.integer "value_cents", default: 0
+    t.date "date", null: false
+    t.decimal "amount", precision: 15, scale: 2, default: "0.0", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["receiver_id"], name: "index_transferences_on_receiver_id"
@@ -142,15 +200,25 @@ ActiveRecord::Schema[7.0].define(version: 2023_11_11_233937) do
     t.index ["user_id"], name: "index_transferences_on_user_id"
   end
 
-  create_table "treasuries", force: :cascade do |t|
-    t.string "name", null: false
-    t.integer "invested_value_cents", default: 0, null: false
-    t.integer "current_value_cents", default: 0, null: false
-    t.boolean "released", default: false, null: false
-    t.bigint "account_id", null: false
+  create_table "user_reports", force: :cascade do |t|
+    t.date "date"
+    t.decimal "savings", precision: 15, scale: 2, default: "0.0", null: false
+    t.decimal "investments", precision: 15, scale: 2, default: "0.0", null: false
+    t.decimal "total", precision: 15, scale: 2, default: "0.0", null: false
+    t.decimal "incomes", precision: 15, scale: 2, default: "0.0", null: false
+    t.decimal "expenses", precision: 15, scale: 2, default: "0.0", null: false
+    t.decimal "invested", precision: 15, scale: 2, default: "0.0", null: false
+    t.decimal "balance", precision: 15, scale: 2, default: "0.0", null: false
+    t.decimal "card_expenses", precision: 15, scale: 2, default: "0.0", null: false
+    t.decimal "earnings", precision: 15, scale: 2, default: "0.0", null: false
+    t.string "reference", null: false
+    t.bigint "user_id", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.index ["account_id"], name: "index_treasuries_on_account_id"
+    t.decimal "invoice_payments", precision: 10, scale: 2, default: "0.0"
+    t.decimal "redeemed", precision: 10, scale: 2, default: "0.0"
+    t.index ["user_id", "reference"], name: "index_user_reports_on_user_id_and_reference", unique: true
+    t.index ["user_id"], name: "index_user_reports_on_user_id"
   end
 
   create_table "users", force: :cascade do |t|
@@ -171,13 +239,17 @@ ActiveRecord::Schema[7.0].define(version: 2023_11_11_233937) do
 
   add_foreign_key "account_reports", "accounts"
   add_foreign_key "accounts", "users"
+  add_foreign_key "asset_class_targets", "users"
   add_foreign_key "categories", "users"
-  add_foreign_key "dividends", "stocks"
+  add_foreign_key "dividends", "investments"
   add_foreign_key "financings", "users"
-  add_foreign_key "installments", "financings"
-  add_foreign_key "stocks", "accounts"
+  add_foreign_key "interest_on_equities", "investments"
+  add_foreign_key "investments", "accounts"
+  add_foreign_key "monthly_investments_reports", "investments"
+  add_foreign_key "payments", "financings"
+  add_foreign_key "transactions", "account_reports"
   add_foreign_key "transactions", "accounts"
   add_foreign_key "transactions", "categories"
   add_foreign_key "transferences", "users"
-  add_foreign_key "treasuries", "accounts"
+  add_foreign_key "user_reports", "users"
 end
