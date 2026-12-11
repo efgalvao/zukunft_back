@@ -1,7 +1,7 @@
 source 'https://rubygems.org'
 git_source(:github) { |repo| "https://github.com/#{repo}.git" }
 
-ruby '3.0.6'
+ruby '3.2.10'
 
 # Bundle edge Rails instead: gem "rails", github: "rails/rails", branch: "main"
 gem 'rails', '~> 7.0.4', '>= 7.0.4.3'
@@ -46,7 +46,7 @@ group :development, :test do
   gem 'dotenv-rails'
   gem 'factory_bot_rails', '~> 6.2.0'
   gem 'faker'
-  gem 'pry', '~> 0.13.1'
+  gem 'pry', '~> 0.14.2'
   gem 'pry-rails'
   gem 'rspec-rails', '6.0.3'
   gem 'solargraph'
