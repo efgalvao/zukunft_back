@@ -521,6 +521,16 @@ pt-BR:
     month_names: [~, Janeiro, Fevereiro, Março, Abril, Maio, Junho, Julho, Agosto, Setembro, Outubro, Novembro, Dezembro]
     abbr_month_names: [~, Jan, Fev, Mar, Abr, Mai, Jun, Jul, Ago, Set, Out, Nov, Dez]
   activerecord:
+    errors:
+      models:
+        account/account:
+          attributes:
+            name:
+              taken: "já está em uso"
+        account/card:
+          attributes:
+            name:
+              taken: "já está em uso"
     attributes:
       transaction/recurrence:
         one_time: "Eventual"

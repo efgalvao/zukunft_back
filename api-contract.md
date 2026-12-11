@@ -1,4 +1,4 @@
-# API Contract - Categorias, Contas e Transações (Fatia 2 e Fatia 3)
+# API Contract - Categorias, Contas, Transações, Cartões e Faturas (Fatias 2, 3 e 4)
 
 ## Visão Geral
 Esta seção documenta a API REST para gerenciamento de **Categorias**, **Contas** e **Transações** do sistema Zukunft.
@@ -179,3 +179,152 @@ Authorization: Bearer <seu_token_jwt>
   }
   ```
 - **Response Success (200 OK)**: Transação antecipada serializada.
+
+---
+
+## 4. Cartões e Faturas
+
+Cartões são contas do tipo `Account::Card` (tabela `accounts`). Todas as rotas exigem `authenticate_user!` e são
+filtradas por `current_user`: cartão de outro usuário (ou `sender_id` de outro usuário) responde `404 Not Found`.
+
+### 1. Listar Cartões
+- **Método**: `GET`
+- **URL**: `/api/v1/cards`
+- **Response Success (200 OK)**:
+  ```json
+  [
+    {
+      "id": "3",
+      "type": "card",
+      "attributes": {
+        "name": "Cartão Nubank",
+        "user_id": 1,
+        "updated_at": "2026-12-11T14:39:09.533Z",
+        "account_type": "Account::Card",
+        "balance": "0.00"
+      }
+    }
+  ]
+  ```
+- **Observações**: retorna apenas cartões do `current_user` (contas do tipo `Account::Card`), ordenados por `name`.
+  O atributo `expenses_by_category` existe **somente** no `show`.
+- **Response Error (401 Unauthorized)**: `{"error": "You need to sign in or sign up before continuing."}`
+
+### 2. Criar Cartão
+- **Método**: `POST`
+- **URL**: `/api/v1/cards`
+- **Request Body**:
+  ```json
+  {
+    "card": {
+      "name": "Cartão Nubank"
+    }
+  }
+  ```
+- **Observações**: `type` é fixado em `Account::Card` (valores enviados são ignorados) e `user_id` é injetado do
+  `current_user`. Um `account_report` inicial do mês corrente é criado junto com o cartão.
+- **Response Success (201 Created)**:
+  ```json
+  {
+    "id": "4",
+    "type": "card",
+    "attributes": {
+      "name": "Cartão Nubank",
+      "user_id": 1,
+      "updated_at": "2026-12-11T14:39:23.640Z",
+      "account_type": "Account::Card",
+      "balance": "0.00"
+    }
+  }
+  ```
+- **Response Error (422 Unprocessable Entity)**: `{"name": ["can't be blank"]}` (nome vazio) ou
+  `{"name": ["já está em uso"]}` (nome duplicado para o mesmo usuário)
+- **Response Error (401 Unauthorized)**
+
+### 3. Exibir Cartão (detalhes + despesas por categoria)
+- **Método**: `GET`
+- **URL**: `/api/v1/cards/:id`
+- **Response Success (200 OK)**:
+  ```json
+  {
+    "id": "3",
+    "type": "card",
+    "attributes": {
+      "name": "Cartão Nubank",
+      "user_id": 1,
+      "updated_at": "2026-12-11T14:39:09.533Z",
+      "account_type": "Account::Card",
+      "balance": "150.00",
+      "expenses_by_category": {
+        "Alimentação": "100.00",
+        "Transporte": "50.00"
+      }
+    }
+  }
+  ```
+- **Observações**: `expenses_by_category` é um objeto `{ "<nome da categoria>": "<total>" }` com o total de
+  `Transaction::Expense` do cartão no **mês corrente**, calculado por `Reports::FetchExpensesByCategory`.
+  Os valores são strings com 2 casas decimais e o objeto vem vazio (`{}`) quando não há despesas no mês.
+- **Response Error (404 Not Found)**: `{"error": "Not Found"}` (cartão inexistente, de outro usuário ou que não é
+  um cartão)
+- **Response Error (401 Unauthorized)**
+
+### 4. Atualizar Cartão
+- **Método**: `PATCH` / `PUT`
+- **URL**: `/api/v1/cards/:id`
+- **Request Body**: `{"card": {"name": "Cartão Nubank Platinum"}}`
+- **Response Success (200 OK)**: (objeto Cartão serializado, com `account_type: "Account::Card"`)
+- **Response Error (422 Unprocessable Entity)**: `{"name": ["can't be blank"]}` (ou `{"name": ["já está em uso"]}`)
+- **Response Error (404 Not Found)**: `{"error": "Not Found"}`
+- **Response Error (401 Unauthorized)**
+
+### 5. Remover Cartão
+- **Método**: `DELETE`
+- **URL**: `/api/v1/cards/:id`
+- **Response Success (204 No Content)**: *(sem corpo)*
+- **Response Error (404 Not Found)**: `{"error": "Not Found"}`
+- **Response Error (401 Unauthorized)**
+
+### 6. Pagar Fatura do Cartão
+- **Método**: `POST`
+- **URL**: `/api/v1/cards/:card_id/invoice`
+- **Request Body**:
+  ```json
+  {
+    "invoice": {
+      "sender_id": 1,
+      "amount": "100.00",
+      "date": "2026-12-11"
+    }
+  }
+  ```
+- **Observações**:
+  - `receiver_id` é **derivado de `:card_id`**; se for enviado no payload é ignorado (não é possível pagar a fatura
+    de um cartão de outro usuário por payload).
+  - `date` é opcional (default: data atual).
+  - Processamento via `Invoices::ProcessPayment`: cria 2 `Transaction::InvoicePayment` (saída de `sender_id` e
+    entrada no cartão) e atualiza os saldos das duas contas.
+- **Response Success (201 Created)**: (transação de entrada no cartão, serializada)
+  ```json
+  {
+    "id": "42",
+    "type": "transaction",
+    "attributes": {
+      "id": 42,
+      "title": "Pagamento de fatura",
+      "account_id": 3,
+      "category_id": null,
+      "amount": "100.0",
+      "type": "Transaction::InvoicePayment",
+      "date": "2026-12-11",
+      "group": null
+    }
+  }
+  ```
+- **Response Error (422 Unprocessable Entity)**:
+  - `{"error": "Sender can't be blank"}` (`sender_id` ausente)
+  - `{"error": "Amount must be greater than 0"}` (`amount` vazio, não numérico ou menor/igual a zero)
+  - `{"error": "Unable to process invoice payment"}` (falha ao processar o pagamento)
+- **Response Error (404 Not Found)**: `{"error": "Not Found"}` (cartão de outro usuário/inexistente ou conta
+  pagadora `sender_id` de outro usuário/inexistente)
+- **Response Error (401 Unauthorized)**

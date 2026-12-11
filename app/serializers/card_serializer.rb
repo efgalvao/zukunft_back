@@ -1,21 +1,17 @@
 class CardSerializer
-    include JSONAPI::Serializer
-    attributes :id, :name, :balance, :type, :updated_at
-    # , :balance_plus_invested_cents, :invested_cents, :current_invested_cents
+  include JSONAPI::Serializer
+  set_type :card
 
-    # attribute :balance_plus_invested_cents do |object|
-    #   object.treasuries.where(released: false).sum(:current_value_cents) +
-    #     object.stocks.sum(:current_total_value_cents) +
-    #     object.balance
-    # end
+  attributes :name, :user_id, :updated_at
 
-    # attribute :invested_cents do |object|
-    #   object.stocks.sum(:invested_value_cents) +
-    #     object.treasuries.sum(:invested_value_cents)
-    # end
+  attribute :account_type, &:type
 
-    # attribute :current_invested_cents do |object|
-    #   object.stocks.sum(:current_total_value_cents) +
-    #     object.treasuries.sum(:current_value_cents)
-    # end
+  attribute :balance do |card|
+    ActiveSupport::NumberHelper.number_to_rounded(card.balance || 0, precision: 2, delimiter: '')
+  end
+
+  attribute :expenses_by_category,
+            if: ->(_card, serializer_params) { serializer_params.key?(:expenses_by_category) } do |_card, serializer_params|
+    serializer_params[:expenses_by_category]
+  end
 end

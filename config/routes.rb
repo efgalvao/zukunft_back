@@ -26,7 +26,9 @@ Rails.application.routes.draw do
       end
     end
 
-      resources :cards, except: %i[edit new]
+    resources :cards, only: %i[index show create update destroy] do
+      resource :invoice, only: %i[create]
+    end
 
   scope module: 'investments' do
     resources :investments, except: [:destroy, :new] do
