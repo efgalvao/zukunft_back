@@ -1,4 +1,4 @@
-# API Contract - Categorias, Contas, Transações, Cartões, Faturas, Transferências, Financiamentos, Pagamentos, Investimentos e Portfólio (Fatias 2 a 7)
+# API Contract - Categorias, Contas, Transações, Cartões, Faturas, Transferências, Financiamentos, Pagamentos, Investimentos, Portfólio e Arquivos (Fatias 2 a 8)
 
 ## Visão Geral
 Esta seção documenta a API REST para gerenciamento de **Categorias**, **Contas** e **Transações** do sistema Zukunft.
@@ -960,4 +960,102 @@ dele) responde `404 Not Found`. Sem autenticação a resposta é `401 Unauthoriz
 - **Response Success (200 OK)**: (relatório atualizado, mesmo formato do item 15)
 - **Response Error (422 Unprocessable Entity)**: mesmos casos do item 16
 - **Response Error (401 Unauthorized)**
+
+---
+
+## 8. Arquivos (Upload)
+
+### 1. Enviar Arquivo (Extrato, Fatura ou Transferências)
+- **Método**: `POST`
+- **URL**: `/api/v1/upload`
+- **Content-Type**: `multipart/form-data`
+- **Headers**:
+  ```http
+  Authorization: Bearer <seu_token_jwt>
+  ```
+- **Request Body** (multipart):
+  | Campo | Tipo | Obrigatório | Descrição |
+  |---|---|---|---|
+  | `upload[file]` | arquivo (CSV) | sim | Arquivo CSV do extrato, da fatura ou das transferências |
+  | `upload[origin]` | string | sim | Origem do arquivo. Valores válidos: `nu_invoice`, `nu_statement`, `bb_statement`, `ml_statement`, `transference` |
+  | `upload[account_id]` | integer | sim, exceto em `transference` | Id de uma conta pertencente ao usuário autenticado |
+
+- **Origens válidas e o que cada uma faz**:
+  | `origin` | Parser acionado | Processor acionado | Efeito |
+  |---|---|---|---|
+  | `nu_invoice` | `Files::Parsers::NuInvoiceCsvParser` | `Files::Processors::TransactionProcessor` | Cria transações da fatura na conta informada |
+  | `nu_statement` | `Files::Parsers::NuStatementCsvParser` | `Files::Processors::TransactionProcessor` | Cria transações do extrato na conta informada |
+  | `bb_statement` | `Files::Parsers::BbStatementCsvParser` | `Files::Processors::TransactionProcessor` | Cria transações do extrato na conta informada |
+  | `ml_statement` | `Files::Parsers::MlStatementCsvParser` | `Files::Processors::TransactionProcessor` | Cria transações do extrato na conta informada |
+  | `transference` | `Files::Parsers::TransferenceCsvParser` | `Files::Processors::TransferenceProcessor` | Cria transferências (`sender`/`receiver` identificados pelo **nome** das contas do usuário) |
+
+- **Regras de Negócio**:
+  - O processo é delegado a `Files::ProcessFile`, que escolhe o parser e o processor conforme `origin`.
+  - `account_id` é obrigatório para todas as origens de extrato/fatura e **opcional** em `transference`.
+  - Quando `account_id` é informado, a conta precisa pertencer ao usuário autenticado; caso contrário a resposta é `404`.
+  - Registros já existentes (mesma data/valor/conta/tipo) são ignorados, então reenviar o mesmo arquivo não duplica dados.
+  - `processed_count` corresponde à quantidade de linhas válidas do arquivo entregues ao processor (linhas de saldo/cabeçalho e duplicadas são descartadas).
+
+- **Exemplo de requisição (curl)**:
+  ```bash
+  curl -X POST http://localhost:3000/api/v1/upload \
+    -H "Authorization: Bearer <seu_token_jwt>" \
+    -F "upload[file]=@extrato_bb.csv" \
+    -F "upload[origin]=bb_statement" \
+    -F "upload[account_id]=12"
+  ```
+
+- **Response Success (201 Created)** — extrato bancário (`bb_statement`):
+  ```json
+  {
+    "status": "success",
+    "message": "Arquivo enviado com sucesso.",
+    "upload": {
+      "origin": "bb_statement",
+      "account_id": 12,
+      "processed_count": 2
+    }
+  }
+  ```
+
+- **Response Success (201 Created)** — transferências (`transference`, sem `account_id`):
+  ```json
+  {
+    "status": "success",
+    "message": "Arquivo enviado com sucesso.",
+    "upload": {
+      "origin": "transference",
+      "account_id": null,
+      "processed_count": 1
+    }
+  }
+  ```
+
+- **Response Error (422 Unprocessable Entity)**:
+  ```json
+  { "error": "Arquivo não foi enviado." }
+  ```
+  ```json
+  { "error": "Origem do arquivo não foi informada." }
+  ```
+  ```json
+  { "error": "Origem do arquivo inválida." }
+  ```
+  ```json
+  { "error": "Conta não foi informada." }
+  ```
+  ```json
+  { "error": "O arquivo enviado está malformado." }
+  ```
+  ```json
+  { "error": "Ocorreu um erro ao processar o arquivo." }
+  ```
+
+- **Response Error (404 Not Found)** — `account_id` inexistente ou de outro usuário:
+  ```json
+  { "error": "Not Found" }
+  ```
+
+- **Response Error (401 Unauthorized)**
+
 

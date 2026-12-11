@@ -32,6 +32,8 @@ Rails.application.routes.draw do
 
     resources :transferences, only: %i[index create]
 
+    post :upload, to: 'files#upload'
+
     resources :financings, only: %i[index show create update destroy] do
       resources :payments, only: %i[create update destroy]
     end

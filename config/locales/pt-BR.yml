@@ -517,16 +517,22 @@ pt-BR:
       edit_profile: Editar perfil
       log_out: Sair
   files:
-      upload:
-        success: Arquivo enviado com sucesso.
-      file_upload:
-        title: Upload de arquivo
-        origin_label: Origem do arquivo
-        upload_button: Enviar arquivo
-        account: Conta
-        success: Arquivo enviado com sucesso
-        failure: Ocorreu um erro ao enviar o arquivo
-        choose_origin: Por favor, escolha a origem do arquivo
+    upload:
+      success: Arquivo enviado com sucesso.
+      file_required: Arquivo não foi enviado.
+      origin_required: Origem do arquivo não foi informada.
+      invalid_origin: Origem do arquivo inválida.
+      malformed: O arquivo enviado está malformado.
+      failure: Ocorreu um erro ao processar o arquivo.
+      account_required: Conta não foi informada.
+    file_upload:
+      title: Upload de arquivo
+      origin_label: Origem do arquivo
+      upload_button: Enviar arquivo
+      account: Conta
+      success: Arquivo enviado com sucesso
+      failure: Ocorreu um erro ao enviar o arquivo
+      choose_origin: Por favor, escolha a origem do arquivo
   date:
     month_names: [~, Janeiro, Fevereiro, Março, Abril, Maio, Junho, Julho, Agosto, Setembro, Outubro, Novembro, Dezembro]
     abbr_month_names: [~, Jan, Fev, Mar, Abr, Mai, Jun, Jul, Ago, Set, Out, Nov, Dez]

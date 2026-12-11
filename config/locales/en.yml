@@ -510,6 +510,14 @@ en:
       edit_profile: Edit profile
       log_out: Log out
   files:
+    upload:
+      success: File uploaded successfully.
+      file_required: File was not sent.
+      origin_required: File origin was not informed.
+      invalid_origin: Invalid file origin.
+      malformed: The uploaded file is malformed.
+      failure: There was an error processing the file.
+      account_required: Account was not informed.
     file_upload:
       title: File Upload
       origin_label: File Origin
