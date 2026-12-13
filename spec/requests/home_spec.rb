@@ -41,7 +41,8 @@ RSpec.describe 'HomeController', type: :request do
         account: account,
         reference: Time.zone.now.strftime('%m%y').to_i,
         month_income: 900.0,
-        month_expense: 150.0
+        month_expense: 150.0,
+        month_invested: 0.0
       )
       create(:expense, account: account, category_id: category.id, amount: 150.0, group: :custos_fixos)
       create(:income, account: account, category_id: category.id, amount: 900.0, group: :metas)
@@ -59,6 +60,7 @@ RSpec.describe 'HomeController', type: :request do
         expect(parsed_response.keys).to include(
           'user_report', 'past_reports', 'past_reports_chart_data', 'accounts', 'cards',
           'expense_by_category', 'incomes_by_category', 'expenses_by_group',
+          'expenses_summary', 'expenses_by_group_detail',
           'ideal_expenses_data', 'investments_by_bucket', 'investments_allocation_percentual'
         )
         expect(parsed_response['user_report']).to include(
@@ -68,6 +70,32 @@ RSpec.describe 'HomeController', type: :request do
         )
         expect(parsed_response['accounts'].length).to eq(1)
         expect(parsed_response['expense_by_category']['account_expenses'].values).to eq(['150.00'])
+        expect(parsed_response['expenses_by_group']).to eq(
+          'Metas' => '0.00',
+          'Conhecimento' => '0.00',
+          'Liberdade Financeira' => '0.00',
+          'Custos Fixos' => '150.00',
+          'Conforto' => '0.00',
+          'Prazeres' => '0.00',
+          'Total' => '150.00'
+        )
+        expect(parsed_response['expenses_summary']).to eq(
+          'debit' => '150.00',
+          'card' => '0.00',
+          'total' => '150.00',
+          'invested' => '0.00',
+          'groups_total' => '150.00'
+        )
+        expect(parsed_response.dig('expenses_by_group_detail', 'Total')).to eq(
+          'debit' => '150.00',
+          'card' => '0.00',
+          'invested' => '0.00',
+          'total' => '150.00'
+        )
+        expect(parsed_response.dig('expenses_summary', 'debit'))
+          .to eq(parsed_response.dig('user_report', 'expenses'))
+        expect(parsed_response.dig('expenses_summary', 'groups_total'))
+          .to eq(parsed_response.dig('expenses_by_group', 'Total'))
       end
     end
 
@@ -77,6 +105,110 @@ RSpec.describe 'HomeController', type: :request do
 
         expect(response).to have_http_status(:unauthorized)
       end
+    end
+
+    context 'when the user has card expenses and investments' do
+      let(:broker_account) { create(:account, :broker, user: user) }
+      let(:card_account) { create(:account, :card, user: user) }
+      let(:report_reference) { Time.zone.now.strftime('%m%y').to_i }
+
+      before do
+        broker_report = create(
+          :account_report,
+          account: broker_account,
+          reference: report_reference,
+          month_income: 0.0,
+          month_expense: 0.0,
+          month_invested: 300.0,
+          month_earnings: 0.0,
+          month_balance: 0.0
+        )
+        card_report = create(
+          :account_report,
+          account: card_account,
+          reference: report_reference,
+          month_income: 0.0,
+          month_expense: 1000.0,
+          month_invested: 0.0,
+          month_earnings: 0.0,
+          month_balance: -1000.0
+        )
+
+        create(:expense, account: card_account, account_report: card_report,
+                         category_id: category.id, amount: 1000.0, group: :prazeres)
+        create(:transaction_investment, account: broker_account, account_report: broker_report,
+                                        amount: 300.0, group: :metas)
+      end
+
+      it 'composes card expenses and investments', :aggregate_failures do
+        sign_in user
+        get '/api/v1/summary'
+
+        expect(response).to have_http_status(:ok)
+
+        parsed_response = JSON.parse(response.body)
+        expect(parsed_response['expenses_by_group']).to include(
+          'Metas' => '300.00',
+          'Custos Fixos' => '150.00',
+          'Prazeres' => '1000.00',
+          'Total' => '1450.00'
+        )
+        expect(parsed_response['expenses_summary']).to eq(
+          'debit' => '150.00',
+          'card' => '1000.00',
+          'total' => '1150.00',
+          'invested' => '300.00',
+          'groups_total' => '1450.00'
+        )
+        expect(parsed_response.dig('expenses_by_group_detail', 'Total')).to eq(
+          'debit' => '150.00',
+          'card' => '1000.00',
+          'invested' => '300.00',
+          'total' => '1450.00'
+        )
+        expect(parsed_response.dig('expenses_summary', 'debit'))
+          .to eq(parsed_response.dig('user_report', 'expenses'))
+        expect(parsed_response.dig('expenses_summary', 'card'))
+          .to eq(parsed_response.dig('user_report', 'card_expenses'))
+        expect(parsed_response.dig('expenses_summary', 'invested'))
+          .to eq(parsed_response.dig('user_report', 'invested'))
+        expect(parsed_response.dig('expenses_summary', 'total')).to eq('1150.00')
+      end
+    end
+  end
+
+  describe 'GET /api/v1/summary for a user without movements' do
+    before { create(:account, user: user) }
+
+    it 'returns zeroed expense composition', :aggregate_failures do
+      sign_in user
+      get '/api/v1/summary'
+
+      expect(response).to have_http_status(:ok)
+
+      parsed_response = JSON.parse(response.body)
+      expect(parsed_response['expenses_by_group']).to eq(
+        'Metas' => '0.00',
+        'Conhecimento' => '0.00',
+        'Liberdade Financeira' => '0.00',
+        'Custos Fixos' => '0.00',
+        'Conforto' => '0.00',
+        'Prazeres' => '0.00',
+        'Total' => '0.00'
+      )
+      expect(parsed_response['expenses_summary']).to eq(
+        'debit' => '0.00',
+        'card' => '0.00',
+        'total' => '0.00',
+        'invested' => '0.00',
+        'groups_total' => '0.00'
+      )
+      expect(parsed_response.dig('expenses_by_group_detail', 'Total')).to eq(
+        'debit' => '0.00',
+        'card' => '0.00',
+        'invested' => '0.00',
+        'total' => '0.00'
+      )
     end
   end
 
@@ -96,6 +228,7 @@ RSpec.describe 'HomeController', type: :request do
 
     before do
       create(:expense, account: account, category_id: category.id, amount: 400.0, group: :custos_fixos)
+      create(:transaction_investment, account: account, amount: 200.0, group: :metas)
       create(:expense, account: other_account, amount: 999.0, group: :prazeres)
     end
 
@@ -113,10 +246,19 @@ RSpec.describe 'HomeController', type: :request do
           'expenses' => '400.00',
           'investments' => '2000.00'
         )
-        expect(parsed_response['category_data'].first).to include('name' => category.name, 'total' => '400.00')
-        expect(parsed_response['group_data'].first).to include('name' => 'Custos Fixos', 'total' => '400.00')
+        expect(parsed_response['category_data'].first).to include(
+          'name' => category.name, 'total' => '400.00', 'percentage' => '100.00'
+        )
+        expect(parsed_response['group_data'].first).to include(
+          'name' => 'Custos Fixos', 'total' => '400.00', 'percentage' => '66.67'
+        )
+        expect(parsed_response['group_data'].second).to include(
+          'name' => 'Metas', 'total' => '200.00', 'percentage' => '33.33'
+        )
         expect(parsed_response.dig('charts', 'categories')).to eq(category.name => '400.00')
-        expect(parsed_response.dig('charts', 'groups')).to eq('Custos Fixos' => '400.00')
+        expect(parsed_response.dig('charts', 'groups')).to eq(
+          'Custos Fixos' => '400.00', 'Metas' => '200.00'
+        )
         expect(parsed_response['expenses_variation']).to be_nil
       end
 

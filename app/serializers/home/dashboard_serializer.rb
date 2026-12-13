@@ -21,6 +21,8 @@ module Home
           expense_by_category: money_source(dashboard.expense_by_category),
           incomes_by_category: money_source(dashboard.incomes_by_category),
           expenses_by_group: money_source(dashboard.expenses_by_group),
+          expenses_summary: money_source(dashboard.expenses_summary),
+          expenses_by_group_detail: money_source(dashboard.expenses_by_group_detail),
           ideal_expenses_data: money_source(dashboard.ideal_expenses_data),
           investments_allocation_percentual: money_source(dashboard.investments_allocation_percentual)
         }

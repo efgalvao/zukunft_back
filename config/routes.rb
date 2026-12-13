@@ -18,6 +18,12 @@ Rails.application.routes.draw do
           post :consolidate_report
         end
 
+        # Leitura dos relatórios da conta (mês corrente, mês de referência e
+        # histórico). O segmento do pai chega como `params[:account_id]`.
+        get :account_reports, to: 'account_reports#account_reports'
+        get :current_account_report, to: 'account_reports#current_account_report'
+        get :account_report, to: 'account_reports#account_report'
+
         resources :transactions, only: %i[index create update] do
           member do
             post :anticipate

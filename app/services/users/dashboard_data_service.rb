@@ -26,6 +26,8 @@ module Users
         expense_by_category: fetch_expense_by_category,
         incomes_by_category: fetch_income_by_category,
         expenses_by_group: fetch_expenses_by_group,
+        expenses_summary: fetch_expenses_summary,
+        expenses_by_group_detail: fetch_expenses_by_group_detail,
         ideal_expenses_data: fetch_ideal_expenses_data,
         investments_by_bucket: fetch_investments_by_bucket,
         investments_allocation_percentual: fetch_investments_allocation_percentual
@@ -35,7 +37,8 @@ module Users
     # Classe para encapsular os dados do dashboard
     class DashboardData
       attr_accessor :user_report, :past_reports, :past_reports_chart_data, :accounts, :cards,
-                    :expense_by_category, :incomes_by_category, :expenses_by_group, :ideal_expenses_data,
+                    :expense_by_category, :incomes_by_category, :expenses_by_group, :expenses_summary,
+                    :expenses_by_group_detail, :ideal_expenses_data,
                     :investments_by_bucket, :investments_allocation_percentual
 
       def initialize(attributes = {})
@@ -74,7 +77,19 @@ module Users
     end
 
     def fetch_expenses_by_group
-      Users::FetchExpensesByGroup.call(user_id)
+      expenses_composition[:groups]
+    end
+
+    def fetch_expenses_summary
+      expenses_composition[:summary]
+    end
+
+    def fetch_expenses_by_group_detail
+      expenses_composition[:detail]
+    end
+
+    def expenses_composition
+      @expenses_composition ||= Users::FetchExpensesByGroup.composition(user_id)
     end
 
     def fetch_ideal_expenses_data
