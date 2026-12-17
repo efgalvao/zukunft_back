@@ -57,17 +57,37 @@ RSpec.describe Category do
     end
   end
 
-  describe '.earning_category_id' do
-    it 'returns the configured id' do
-      stub_env('EARNING_CATEGORY_ID', '99')
-
-      expect(described_class.earning_category_id).to eq('99')
+  describe 'kind' do
+    it 'is valid with any of the known kinds' do
+      described_class::KINDS.each do |kind|
+        expect(described_class.new(name: 'Proventos', user: user, kind: kind)).to be_valid
+      end
     end
 
-    it 'returns nil when no ids are configured' do
-      stub_env('EARNING_CATEGORY_ID', nil)
+    it 'is valid without a kind' do
+      expect(described_class.new(name: 'Lazer', user: user, kind: nil)).to be_valid
+    end
 
-      expect(described_class.earning_category_id).to be_nil
+    it 'is not valid with an unknown kind' do
+      category = described_class.new(name: 'Lazer', user: user, kind: 'other')
+
+      expect(category).not_to be_valid
+      expect(category.errors[:kind]).to be_present
+    end
+
+    it 'does not allow two categories with the same kind for the same user' do
+      create(:category, user: user, name: 'Proventos', kind: 'earning')
+      category = described_class.new(name: 'Rendimentos', user: user, kind: 'earning')
+
+      expect(category).not_to be_valid
+      expect(category.errors[:kind]).to be_present
+    end
+
+    it 'allows the same kind for different users' do
+      create(:category, user: user, name: 'Proventos', kind: 'earning')
+      category = described_class.new(name: 'Proventos', user: create(:user), kind: 'earning')
+
+      expect(category).to be_valid
     end
   end
 end

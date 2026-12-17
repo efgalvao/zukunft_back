@@ -1,7 +1,16 @@
 class Category < ApplicationRecord
+  KINDS = %w[earning salary cashback].freeze
+  DEFAULT_NAMES = {
+    'earning' => 'Proventos',
+    'salary' => 'Salário',
+    'cashback' => 'Cashback'
+  }.freeze
+
   belongs_to :user
 
   validates :name, presence: true
+  validates :kind, inclusion: { in: KINDS }, allow_nil: true
+  validates :kind, uniqueness: { scope: :user_id }, allow_nil: true
 
   scope :ordered, -> { order(name: :asc) }
 
@@ -12,10 +21,6 @@ class Category < ApplicationRecord
 
     def primary_income_category_id
       income_category_ids.first || nil
-    end
-
-    def earning_category_id
-      ENV.fetch('EARNING_CATEGORY_ID', '')
     end
 
     private

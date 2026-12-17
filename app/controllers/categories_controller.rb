@@ -15,14 +15,14 @@ class CategoriesController < ApplicationController
     category = CategoryRepository.create!(category_params)
     render json: CategorySerializer.new(category).serializable_hash[:data], status: :created
   rescue ActiveRecord::RecordInvalid => e
-    render json: { error: "Name can't be blank" }, status: :unprocessable_entity
+    render json: { error: category_error_message(e) }, status: :unprocessable_entity
   end
 
   def update
     updated = CategoryRepository.update!(@category, category_params)
     render json: CategorySerializer.new(updated).serializable_hash[:data], status: :ok
   rescue ActiveRecord::RecordInvalid => e
-    render json: { error: "Name can't be blank" }, status: :unprocessable_entity
+    render json: { error: category_error_message(e) }, status: :unprocessable_entity
   end
 
   def destroy
@@ -38,6 +38,13 @@ class CategoriesController < ApplicationController
   end
 
   def category_params
-    params.require(:category).permit(:name).merge(user_id: current_user.id)
+    permitted = params.require(:category).permit(:name, :kind).to_h.symbolize_keys
+    # `kind` em branco limpa a classificação especial (NULL).
+    permitted[:kind] = permitted[:kind].presence if permitted.key?(:kind)
+    permitted.merge(user_id: current_user.id)
+  end
+
+  def category_error_message(error)
+    error.record.errors.full_messages.to_sentence
   end
 end
