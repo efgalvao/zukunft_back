@@ -1,6 +1,6 @@
 module Users
   class CategorySerializer
     include JSONAPI::Serializer
-    attributes :name
+    attributes :name, :kind
   end
 end

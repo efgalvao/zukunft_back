@@ -76,7 +76,7 @@ module Dividends
     end
 
     def earning_category_id
-      Category.earning_category_id
+      Categories::Resolve.call(user_id: investment.account.user_id, kind: 'earning').id
     end
   end
 end

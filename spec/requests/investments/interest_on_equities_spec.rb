@@ -7,8 +7,6 @@ RSpec.describe 'Investments::InterestOnEquities', type: :request do
   let(:investment) { create(:investment, :variable, account: account, name: 'PETR4', kind: 'stock') }
   let(:other_investment) { create(:investment, :variable, account: create(:account, user: other_user)) }
 
-  before { create(:category, id: earning_category_id, user: user) }
-
   describe 'GET /api/v1/investments/:investment_id/interest_on_equities' do
     it 'lists the interests on equity of the investment ordered by the most recent', :aggregate_failures do
       older = create(:interest_on_equity, investment: investment, date: Date.current - 2.days, amount: 1.5)
@@ -52,6 +50,7 @@ RSpec.describe 'Investments::InterestOnEquities', type: :request do
                                                           .and change(Transaction::Income, :count).by(1)
 
       expect(response).to have_http_status(:created)
+      expect(Transaction::Income.last.category).to have_attributes(user_id: user.id, kind: 'earning')
 
       parsed_response = JSON.parse(response.body)
       expect(parsed_response['type']).to eq('interest_on_equity')

@@ -1,6 +1,6 @@
 class CategorySerializer
   include JSONAPI::Serializer
-  attributes :id, :name
+  attributes :id, :name, :kind
   # , :balance_plus_invested_cents, :invested_cents, :current_invested_cents
 
   # attribute :balance_plus_invested_cents do |object|

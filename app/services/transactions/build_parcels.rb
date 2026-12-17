@@ -63,12 +63,20 @@ module Transactions
       AccountRepository.find_by('LOWER(name) = ?', downcased)&.id
     end
 
+    def resolve_user_id
+      return params[:user_id] if params[:user_id].present?
+      return nil if @account_id.blank?
+
+      AccountRepository.find_by(id: @account_id)&.user_id
+    end
+
     def resolve_category_id(category_name)
       return nil if category_name.blank?
 
-      downcased = category_name.to_s.downcase.strip
-      CategoryRepository.find_by('LOWER(name) = ?', downcased)&.id ||
-        CategoryRepository.find_by(name: 'Diversos')&.id
+      user_id = resolve_user_id
+      return nil if user_id.blank?
+
+      Categories::Resolve.by_name(user_id: user_id, name: category_name)&.id
     end
 
     def resolve_transaction_type(type)

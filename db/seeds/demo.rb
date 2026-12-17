@@ -38,6 +38,13 @@ class DemoSeed
     Saúde Educação Lazer Assinaturas Compras Investimentos Diversos
   ].freeze
 
+  # Categorias especiais do usuário demo (usadas pela resolução de proventos e
+  # pelas regras de categorização de importação).
+  CATEGORY_KINDS = {
+    'Salário' => 'salary',
+    'Rendimentos' => 'earning'
+  }.freeze
+
   STARTING_BALANCES = {
     checking: 6_500.to_d,
     emergency: 12_000.to_d,
@@ -206,7 +213,9 @@ class DemoSeed
 
   def seed_demo_user!
     @user = User.create!(DEMO_USER.merge(password: PASSWORD))
-    @categories = CATEGORY_NAMES.index_with { |name| @user.categories.create!(name: name) }
+    @categories = CATEGORY_NAMES.index_with do |name|
+      @user.categories.create!(name: name, kind: CATEGORY_KINDS[name])
+    end
     configure_categories_env!
 
     @accounts = create_accounts(@user)
@@ -219,13 +228,14 @@ class DemoSeed
     seed_past_user_reports
   end
 
-  # Os services de proventos dependem destas variáveis para categorizar as
-  # receitas, então apontamos para as categorias do usuário demo durante o seed.
+  # Alguns services de receita/resgate dependem desta variável para categorizar,
+  # então apontamos para as categorias do usuário demo durante o seed.
+  # Proventos (dividendos/JCP) são resolvidos pela categoria de `kind` 'earning'
+  # do usuário (no seed, 'Rendimentos').
   def configure_categories_env!
     ENV['INCOMES_CATEGORIES_IDS'] = [
       category_id('Rendimentos'), category_id('Salário'), category_id('Freelance')
     ].join(',')
-    ENV['EARNING_CATEGORY_ID'] = category_id('Rendimentos').to_s
   end
 
   def create_accounts(user)
@@ -666,7 +676,6 @@ class DemoSeed
     puts "  metas de classe:         #{demo.asset_class_targets.count}"
     puts ''
     puts 'Para os endpoints usarem as mesmas categorias do seed, adicione ao .env:'
-    puts "  EARNING_CATEGORY_ID=#{category_id('Rendimentos')}"
     puts "  INCOMES_CATEGORIES_IDS=#{ENV.fetch('INCOMES_CATEGORIES_IDS')}"
     puts ''
   end

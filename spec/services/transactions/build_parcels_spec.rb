@@ -97,5 +97,60 @@ end
         )
       end
     end
+
+    context 'when category name is provided' do
+      let(:category_params) do
+        {
+          title: 'Recebimento',
+          category: 'Salário',
+          account_id: account.id,
+          type: 0,
+          amount: '100.00',
+          parcels: '1',
+          date: '2025-01-05',
+          group: nil,
+          recurrence: 0,
+          kind: 0
+        }
+      end
+
+      it 'resolves the category by name for the account owner, ignoring accents and case' do
+        category = create(:category, user: account.user, name: 'Salario')
+
+        result = described_class.call(category_params)
+
+        expect(result.first[:category_id]).to eq(category.id)
+        expect(category.reload.kind).to eq('salary')
+      end
+
+      it 'creates the category for the account owner when it does not exist' do
+        result = described_class.call(category_params.merge(category: 'Mercado'))
+
+        created = Category.find(result.first[:category_id])
+        expect(created).to have_attributes(user_id: account.user_id, name: 'Mercado', kind: nil)
+      end
+
+      it 'does not reuse a category from another user' do
+        other_category = create(:category, user: create(:user), name: 'Mercado')
+
+        result = described_class.call(category_params.merge(category: 'Mercado'))
+
+        expect(result.first[:category_id]).not_to eq(other_category.id)
+        expect(Category.find(result.first[:category_id]).user_id).to eq(account.user_id)
+      end
+
+      it 'fills the kind when the name is a special synonym' do
+        result = described_class.call(category_params.merge(category: 'Proventos'))
+
+        expect(Category.find(result.first[:category_id]))
+          .to have_attributes(user_id: account.user_id, kind: 'earning')
+      end
+
+      it 'keeps category_id nil when the category name is blank' do
+        result = described_class.call(category_params.merge(category: ''))
+
+        expect(result.first[:category_id]).to be_nil
+      end
+    end
   end
 end

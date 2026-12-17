@@ -6,8 +6,6 @@ RSpec.describe Dividends::Create do
   let(:investment) { create(:investment, account: account) }
   let(:account) { create(:account) }
 
-  before { create(:category, id: earning_category_id, user: account.user) }
-
   context 'when date is present' do
     let(:params) do
       {
@@ -30,6 +28,21 @@ RSpec.describe Dividends::Create do
 
     it 'create income transaction' do
       expect { create_dividend }.to change(Transaction::Income, :count).by(1)
+    end
+
+    it 'assigns the earning category of the investment owner to the income transaction' do
+      create_dividend
+
+      expect(Transaction::Income.last.category).to have_attributes(user_id: account.user_id, kind: 'earning')
+    end
+
+    it 'adopts an existing legacy category of the user as earning', :aggregate_failures do
+      legacy = create(:category, user: account.user, name: 'Rendimentos')
+
+      expect { create_dividend }.not_to change(Category, :count)
+
+      expect(Transaction::Income.last.category_id).to eq(legacy.id)
+      expect(legacy.reload.kind).to eq('earning')
     end
   end
 

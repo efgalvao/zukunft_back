@@ -48,6 +48,30 @@ RSpec.describe 'Files', type: :request do
       end
     end
 
+    context 'with categorized rows in the csv' do
+      let!(:other_salary_category) { create(:category, user: other_user, name: 'Salário', kind: 'salary') }
+
+      it 'creates and assigns the categories for the account owner', :aggregate_failures do
+        sign_in user
+
+        expect do
+          post_upload(file: upload_file('ml_statement.csv'), origin: 'ml_statement', account_id: account.id)
+        end.to change(Transaction::Income, :count).by(3)
+          .and change(Category, :count).by(3)
+
+        expect(response).to have_http_status(:created)
+
+        salary_category = user.categories.find_by(kind: 'salary')
+        expect(salary_category).to have_attributes(name: 'Salário')
+        expect(salary_category.id).not_to eq(other_salary_category.id)
+        expect(user.categories.find_by(kind: 'earning')).to have_attributes(name: 'Proventos')
+        expect(user.categories.find_by(kind: 'cashback')).to have_attributes(name: 'Cashback')
+
+        transactions = Transaction::Income.order(:id).last(3)
+        expect(transactions.map(&:category_id)).to match_array(user.categories.pluck(:id))
+      end
+    end
+
     context 'with a valid transference file' do
       let!(:receiver) { create(:account, user: user, name: 'Savings', balance: 100) }
 

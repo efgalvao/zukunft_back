@@ -15,6 +15,7 @@ pt-BR:
       not_a_number: "não é um número"
       greater_than_or_equal_to: "deve ser maior ou igual a %{count}"
       taken: "já está em uso"
+      inclusion: "não está incluído na lista"
   parcel: Parcela
   buttons:
     save: Salvar
@@ -550,6 +551,9 @@ pt-BR:
             name:
               taken: "já está em uso"
     attributes:
+      category:
+        name: "Nome"
+        kind: "Tipo"
       transaction/recurrence:
         one_time: "Eventual"
         recurring: "Fixo"
