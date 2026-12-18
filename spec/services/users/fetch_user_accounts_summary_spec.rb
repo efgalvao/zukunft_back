@@ -6,8 +6,9 @@ RSpec.describe Users::FetchUserAccountsSummary do
   let(:user) { create(:user) }
 
   let(:broker_account) { create(:account, :broker, user: user, balance: 1.00) }
-  let!(:fixed_investment) { create(:investment, account: broker_account, current_amount: 3.01) }
-  let!(:variable_investment) do
+
+  before do
+    create(:investment, account: broker_account, current_amount: 3.01)
     create(:investment, :variable, account: broker_account, current_amount: 4.02, shares_total: 3)
   end
 

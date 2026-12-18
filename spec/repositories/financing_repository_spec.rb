@@ -83,7 +83,8 @@ RSpec.describe FinancingRepository do
 
     let!(:payment_one) { create(:payment, financing: financing, payment_date: 2.days.ago) }
     let!(:payment_two) { create(:payment, financing: financing, payment_date: 1.day.ago) }
-    let!(:payment_other) { create(:payment, financing: other_financing) }
+
+    before { create(:payment, financing: other_financing) }
 
     it 'returns only the payments belonging to the given financing' do
       result = repository.payments_for(financing)

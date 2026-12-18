@@ -20,7 +20,7 @@ RSpec.describe Reports::MonthlyReport do
 
   describe '.call' do
     context 'when there are incomes and expenses in the month' do
-      let!(:income_salary) do
+      before do
         create(:income,
                account: savings_account,
                account_report: savings_report,
@@ -29,9 +29,7 @@ RSpec.describe Reports::MonthlyReport do
                date: Date.new(2026, 3, 3),
                group: 0,
                title: 'Salary')
-      end
 
-      let!(:expense_fixed_savings) do
         create(:expense,
                account: savings_account,
                account_report: savings_report,
@@ -40,9 +38,7 @@ RSpec.describe Reports::MonthlyReport do
                date: Date.new(2026, 3, 5),
                group: 0,
                title: 'Rent')
-      end
 
-      let!(:expense_occasional_savings) do
         create(:expense,
                account: savings_account,
                account_report: savings_report,
@@ -51,9 +47,7 @@ RSpec.describe Reports::MonthlyReport do
                date: Date.new(2026, 3, 7),
                group: 1,
                title: 'Food')
-      end
 
-      let!(:expense_fixed_card) do
         create(:expense,
                account: card_account,
                account_report: card_report,
@@ -62,9 +56,7 @@ RSpec.describe Reports::MonthlyReport do
                date: Date.new(2026, 3, 9),
                group: 0,
                title: 'Insurance')
-      end
 
-      let!(:expense_occasional_card) do
         create(:expense,
                account: card_account,
                account_report: card_report,
@@ -73,10 +65,8 @@ RSpec.describe Reports::MonthlyReport do
                date: Date.new(2026, 3, 11),
                group: 1,
                title: 'Shopping')
-      end
 
-      # Should be ignored by totals + formatted transactions (allowed_types filters it out).
-      let!(:generic_transaction) do
+        # Should be ignored by totals + formatted transactions (allowed_types filters it out).
         create(:transaction,
                account: savings_account,
                account_report: savings_report,
@@ -85,10 +75,8 @@ RSpec.describe Reports::MonthlyReport do
                date: Date.new(2026, 3, 13),
                group: 1,
                title: 'Other')
-      end
 
-      # Should be ignored because it's outside the month.
-      let!(:expense_outside_month) do
+        # Should be ignored because it's outside the month.
         create(:expense,
                account: savings_account,
                account_report: savings_report,
@@ -123,7 +111,7 @@ RSpec.describe Reports::MonthlyReport do
     end
 
     context 'when occasional expenses exceed IDEAL_LIMIT' do
-      let!(:fixed_expense) do
+      before do
         create(:expense,
                account: card_account,
                account_report: savings_report,
@@ -132,9 +120,7 @@ RSpec.describe Reports::MonthlyReport do
                date: Date.new(2026, 3, 5),
                group: 0,
                title: 'Fixed')
-      end
 
-      let!(:occasional_expense) do
         create(:expense,
                account: card_account,
                account_report: savings_report,
@@ -143,9 +129,9 @@ RSpec.describe Reports::MonthlyReport do
                date: Date.new(2026, 3, 7),
                group: 1,
                title: 'Occasional')
-      end
 
-      before { create(:user_report, user: card_account.user) }
+        create(:user_report, user: card_account.user)
+      end
 
       it 'caps percent to 100 and marks is_over_limit as true' do
         limit = described_class::IDEAL_LIMIT.to_d

@@ -3,7 +3,7 @@ class TransferencesController < ApplicationController
   before_action :set_sender, :set_receiver, :validate_distinct_accounts, :set_amount, only: :create
 
   def index
-    transferences = TransferenceRepository.all(current_user.id, limit: nil)
+    transferences = TransferenceRepository.all_for_user(current_user.id)
 
     render json: TransferenceSerializer.new(transferences).serializable_hash[:data], status: :ok
   end

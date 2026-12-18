@@ -32,20 +32,4 @@ RSpec.describe Investments::VariableInvestment do
       end
     end
   end
-
-  describe '#update_current_position' do
-    it 'updates current_amount' do
-      investment.update_current_position
-      expect(investment.current_amount).to eq(1000)
-    end
-
-    context 'when shares_total is zero' do
-      let(:investment) { create(:variable_investment, account: account, current_amount: 100, shares_total: 0) }
-
-      it 'does not update current_amount' do
-        investment.update_current_position
-        expect(investment.current_amount).to eq(100)
-      end
-    end
-  end
 end

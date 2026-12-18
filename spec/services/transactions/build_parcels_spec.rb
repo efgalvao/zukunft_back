@@ -59,9 +59,9 @@ RSpec.describe Transactions::BuildParcels, type: :service do
     it 'builds the correct transaction parcels' do
       result = described_class.call(params)
       expect(result.size).to eq(expected_transactions.size)
-result.zip(expected_transactions).each do |actual, expected|
-  expect(actual).to eq(expected)
-end
+      result.zip(expected_transactions).each do |actual, expected|
+        expect(actual).to eq(expected)
+      end
     end
 
     context 'when account_id and category_id are provided' do

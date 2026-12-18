@@ -55,11 +55,14 @@ Alguns services usam variáveis de ambiente para categorizar receitas:
 ```bash
 # categorias de receita (usadas pelo orçamento ideal e por resgates)
 INCOMES_CATEGORIES_IDS=8,6,7
-# categoria de proventos (dividendos e juros sobre capital próprio)
-EARNING_CATEGORY_ID=8
 ```
 
-O seed define esses valores apenas durante a execução e imprime os ids gerados
+Proventos (dividendos e juros sobre capital próprio) não dependem mais de
+variável de ambiente: são resolvidos pela categoria do usuário com
+`kind = earning` (adotando uma categoria existente pelo nome, como
+`Rendimentos`/`Proventos`, ou criando `Proventos` automaticamente).
+
+O seed define essa variável apenas durante a execução e imprime os ids gerados
 no final. Copie-os para o `.env` para que a API use as mesmas categorias do
 usuário demo.
 
@@ -111,7 +114,7 @@ plataforma `x86_64-linux`, então as gems nativas vêm pré-compiladas para glib
 | `DATABASE_URL` **ou** `PGHOST`/`PGPORT`/`PGUSER`/`PGPASSWORD`/`PGDATABASE` | conexão com o PostgreSQL (o plugin Postgres do Railway injeta as `PG*`; `DB_*` também é aceito) |
 | `JWT_SECRET_KEY` | chave usada pelo devise-jwt para assinar os tokens; sem ela o login falha |
 | `SECRET_KEY_BASE` **ou** `RAILS_MASTER_KEY` | segredo do Rails (`credentials.yml.enc` exige a master key) |
-| `INCOMES_CATEGORIES_IDS`, `EARNING_CATEGORY_ID` | usadas pelos services de categorização (ver seção do seed) |
+| `INCOMES_CATEGORIES_IDS` | usada pelos services de categorização de receita/resgate (ver seção do seed) |
 
 `PORT` é definida pela plataforma e lida pelo `config/puma.rb`. O `entrypoint.sh`
 valida as variáveis acima e aborta o boot com mensagem explícita se faltar

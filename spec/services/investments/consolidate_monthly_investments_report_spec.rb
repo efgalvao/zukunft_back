@@ -50,16 +50,14 @@ RSpec.describe Investments::ConsolidateMonthlyInvestmentsReport do
     end
 
     context 'when there are negotiations in the month' do
-      let!(:buy_negotiation) do
+      before do
         create(:negotiation,
                negotiable: investment,
                kind: 'buy',
                date: date,
                amount: 12.0,
                shares: 10)
-      end
 
-      let!(:sell_negotiation) do
         create(:negotiation,
                negotiable: investment,
                kind: 'sell',
@@ -95,15 +93,13 @@ RSpec.describe Investments::ConsolidateMonthlyInvestmentsReport do
     end
 
     context 'when there are dividends and interests on equity' do
-      let!(:dividend) do
+      before do
         create(:dividend,
                investment: investment,
                date: date,
                amount: 0.5,
                shares: 100)
-      end
 
-      let!(:interest_on_equity) do
         create(:interest_on_equity,
                investment: investment,
                date: date,
@@ -120,7 +116,7 @@ RSpec.describe Investments::ConsolidateMonthlyInvestmentsReport do
     end
 
     context 'when there is a position in the month' do
-      let!(:position) do
+      before do
         create(:position,
                positionable: investment,
                date: date,
@@ -148,16 +144,14 @@ RSpec.describe Investments::ConsolidateMonthlyInvestmentsReport do
     end
 
     context 'when calculating accumulated_inflow_amount without past report' do
-      let!(:old_buy_negotiation) do
+      before do
         create(:negotiation,
                negotiable: investment,
                kind: 'buy',
                date: date.prev_month,
                amount: 8.0,
                shares: 50)
-      end
 
-      let!(:current_buy_negotiation) do
         create(:negotiation,
                negotiable: investment,
                kind: 'buy',
@@ -176,7 +170,8 @@ RSpec.describe Investments::ConsolidateMonthlyInvestmentsReport do
 
     context 'when there is a past report' do
       let(:past_date) { date.prev_month }
-      let!(:past_report) do
+
+      before do
         create(:monthly_investments_report,
                investment: investment,
                reference_date: past_date.beginning_of_month,
@@ -185,9 +180,7 @@ RSpec.describe Investments::ConsolidateMonthlyInvestmentsReport do
                shares_sold: 0,
                ending_market_value: 800.0,
                accumulated_inflow_amount: 500.0)
-      end
 
-      let!(:buy_negotiation) do
         create(:negotiation,
                negotiable: investment,
                kind: 'buy',
@@ -222,7 +215,7 @@ RSpec.describe Investments::ConsolidateMonthlyInvestmentsReport do
     end
 
     context 'when calculating average_purchase_price' do
-      let!(:buy_negotiation) do
+      before do
         create(:negotiation,
                negotiable: investment,
                kind: 'buy',
@@ -261,7 +254,7 @@ RSpec.describe Investments::ConsolidateMonthlyInvestmentsReport do
     end
 
     context 'when calculating monthly_appreciation_value' do
-      let!(:past_report) do
+      before do
         create(:monthly_investments_report,
                investment: investment,
                reference_date: date.prev_month.beginning_of_month,
@@ -269,9 +262,7 @@ RSpec.describe Investments::ConsolidateMonthlyInvestmentsReport do
                shares_bought: 0,
                shares_sold: 0,
                ending_market_value: 800.0)
-      end
 
-      let!(:buy_negotiation) do
         create(:negotiation,
                negotiable: investment,
                kind: 'buy',
@@ -297,7 +288,7 @@ RSpec.describe Investments::ConsolidateMonthlyInvestmentsReport do
     end
 
     context 'when calculating monthly_return_percentage' do
-      let!(:past_report) do
+      before do
         create(:monthly_investments_report,
                investment: investment,
                reference_date: date.prev_month.beginning_of_month,
@@ -305,9 +296,7 @@ RSpec.describe Investments::ConsolidateMonthlyInvestmentsReport do
                shares_bought: 0,
                shares_sold: 0,
                ending_market_value: 800.0)
-      end
 
-      let!(:buy_negotiation) do
         create(:negotiation,
                negotiable: investment,
                kind: 'buy',
@@ -349,7 +338,7 @@ RSpec.describe Investments::ConsolidateMonthlyInvestmentsReport do
     end
 
     context 'when calculating accumulated_return_percentage' do
-      let!(:buy_negotiation) do
+      before do
         create(:negotiation,
                negotiable: investment,
                kind: 'buy',
@@ -382,8 +371,9 @@ RSpec.describe Investments::ConsolidateMonthlyInvestmentsReport do
     end
 
     context 'when calculating portfolio_weight_percentage' do
-      let!(:other_account) { create(:account, user: user) }
-      let!(:other_investment) do
+      let(:other_account) { create(:account, user: user) }
+
+      before do
         create(:variable_investment,
                account: other_account,
                shares_total: 50,
@@ -424,7 +414,7 @@ RSpec.describe Investments::ConsolidateMonthlyInvestmentsReport do
                shares_bought: 5)
       end
 
-      let!(:buy_negotiation) do
+      before do
         create(:negotiation,
                negotiable: investment,
                kind: 'buy',
@@ -467,16 +457,14 @@ RSpec.describe Investments::ConsolidateMonthlyInvestmentsReport do
     end
 
     context 'when there are negotiations' do
-      let!(:buy_negotiation) do
+      before do
         create(:negotiation,
                negotiable: investment,
                kind: 'buy',
                date: date,
                amount: 500.0,
                shares: 1)
-      end
 
-      let!(:sell_negotiation) do
         create(:negotiation,
                negotiable: investment,
                kind: 'sell',
@@ -521,16 +509,15 @@ RSpec.describe Investments::ConsolidateMonthlyInvestmentsReport do
                current_amount: 1000.0,
                invested_amount: 800.0)
       end
-      let!(:old_buy_negotiation) do
+
+      before do
         create(:negotiation,
                negotiable: investment,
                kind: 'buy',
                date: date.prev_month,
                amount: 300.0,
                shares: 1)
-      end
 
-      let!(:current_buy_negotiation) do
         create(:negotiation,
                negotiable: investment,
                kind: 'buy',
@@ -554,7 +541,8 @@ RSpec.describe Investments::ConsolidateMonthlyInvestmentsReport do
                current_amount: 1000.0,
                invested_amount: 500.0)
       end
-      let!(:buy_negotiation) do
+
+      before do
         create(:negotiation,
                negotiable: investment,
                kind: 'buy',
@@ -654,7 +642,7 @@ RSpec.describe Investments::ConsolidateMonthlyInvestmentsReport do
     end
 
     context 'when negotiations are outside the month range' do
-      let!(:negotiation) do
+      before do
         create(:negotiation,
                negotiable: investment,
                kind: 'buy',

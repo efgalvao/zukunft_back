@@ -41,7 +41,7 @@ RSpec.describe Invoices::ProcessPayment do
       end
 
       it 'does not change balance' do
-        expect { execute_service }.not_to change { sender.reload.balance }
+        expect { execute_service }.not_to(change { sender.reload.balance })
         expect(receiver.reload.balance).to eq(0.0)
       end
 

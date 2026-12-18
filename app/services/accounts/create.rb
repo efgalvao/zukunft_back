@@ -15,6 +15,8 @@ module Accounts
     end
 
     def create
+      return error_account(:type, invalid_type_message) if invalid_type?
+
       @account = Account::Account.new(account_params)
       return @account unless valid_params?
 
@@ -29,20 +31,28 @@ module Accounts
     rescue StandardError => e
       Rails.logger.error("Error creating account: #{e.message}")
       Rails.logger.error(e.backtrace.join("\n"))
-      @account ||= Account::Account.new(account_params)
-      @account.errors.add(:base, e.message)
-      @account
+      error_account(:base, e.message)
     end
 
     private
 
     attr_reader :account_params, :account
 
+    def invalid_type?
+      account_params[:type].present? && !account_params[:type].in?(VALID_ACCOUNT_TYPES)
+    end
+
+    def invalid_type_message
+      "Tipo de conta inválido. Tipos permitidos: #{VALID_ACCOUNT_TYPES.join(', ')}"
+    end
+
+    def error_account(attribute, message)
+      @account ||= Account::Account.new
+      @account.errors.add(attribute, message)
+      @account
+    end
+
     def valid_params?
-      if account_params[:type].present? && !account_params[:type].in?(VALID_ACCOUNT_TYPES)
-        @account.errors.add(:type, "Tipo de conta inválido. Tipos permitidos: #{VALID_ACCOUNT_TYPES.join(', ')}")
-        return false
-      end
       if account_params[:name].blank?
         @account.errors.add(:name, "can't be blank")
         return false

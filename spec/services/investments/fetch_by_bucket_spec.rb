@@ -16,11 +16,9 @@ RSpec.describe Investments::FetchByBucket do
     end
 
     context 'when user has investments in one bucket' do
-      let!(:investment_one) do
+      before do
         create(:fixed_investment, account: account, bucket: 'emergency',
                                   invested_amount: 100.0, current_amount: 110.0, shares_total: 1)
-      end
-      let!(:investment_two) do
         create(:fixed_investment, account: account, bucket: 'emergency',
                                   invested_amount: 200.0, current_amount: 220.0, shares_total: 1)
       end
@@ -40,15 +38,11 @@ RSpec.describe Investments::FetchByBucket do
     end
 
     context 'when user has investments in multiple buckets' do
-      let!(:emergency_investment) do
+      before do
         create(:fixed_investment, account: account, bucket: 'emergency',
                                   invested_amount: 50.0, current_amount: 55.0)
-      end
-      let!(:freedom_investment) do
         create(:variable_investment, account: account, bucket: 'freedom',
                                      invested_amount: 100.0, current_amount: 10.0, shares_total: 5)
-      end
-      let!(:cash_investment) do
         create(:fixed_investment, account: account, bucket: 'cash',
                                   invested_amount: 25.0, current_amount: 26.0)
       end
@@ -84,11 +78,9 @@ RSpec.describe Investments::FetchByBucket do
     end
 
     context 'when calculating total_current for fixed investments' do
-      let!(:fixed_one) do
+      before do
         create(:fixed_investment, account: account, bucket: 'emergency',
                                   current_amount: 100.0, shares_total: 1)
-      end
-      let!(:fixed_two) do
         create(:fixed_investment, account: account, bucket: 'emergency',
                                   current_amount: 50.0, shares_total: 1)
       end
@@ -100,11 +92,9 @@ RSpec.describe Investments::FetchByBucket do
     end
 
     context 'when calculating total_current for variable investments' do
-      let!(:variable_one) do
+      before do
         create(:variable_investment, account: account, bucket: 'freedom',
                                      current_amount: 10.0, shares_total: 3)
-      end
-      let!(:variable_two) do
         create(:variable_investment, account: account, bucket: 'freedom',
                                      current_amount: 5.0, shares_total: 2)
       end
@@ -117,13 +107,9 @@ RSpec.describe Investments::FetchByBucket do
     end
 
     context 'when variable investment has nil or blank shares_total' do
-      let!(:variable_investment) do
+      before do
         create(:variable_investment, account: account, bucket: 'freedom',
                                      current_amount: 20.0, shares_total: nil)
-      end
-
-      before do
-        variable_investment.update_columns(shares_total: nil)
       end
 
       it 'uses 1 as multiplier for total_current' do
@@ -133,11 +119,9 @@ RSpec.describe Investments::FetchByBucket do
     end
 
     context 'when bucket has both fixed and variable investments' do
-      let!(:fixed_inv) do
+      before do
         create(:fixed_investment, account: account, bucket: 'emergency',
                                   invested_amount: 100.0, current_amount: 105.0)
-      end
-      let!(:variable_inv) do
         create(:variable_investment, account: account, bucket: 'emergency',
                                      invested_amount: 200.0, current_amount: 4.0, shares_total: 10)
       end
@@ -152,11 +136,9 @@ RSpec.describe Investments::FetchByBucket do
     end
 
     context 'when user has released investments' do
-      let!(:active_investment) do
+      before do
         create(:fixed_investment, account: account, bucket: 'emergency',
                                   invested_amount: 100.0, current_amount: 110.0, released: false)
-      end
-      let!(:released_investment) do
         create(:fixed_investment, account: account, bucket: 'emergency',
                                   invested_amount: 50.0, current_amount: 55.0, released: true)
       end
@@ -173,11 +155,10 @@ RSpec.describe Investments::FetchByBucket do
     context 'when another user has investments' do
       let(:other_user) { create(:user) }
       let(:other_account) { create(:account, user: other_user) }
-      let!(:other_investment) do
+
+      before do
         create(:fixed_investment, account: other_account, bucket: 'emergency',
                                   invested_amount: 999.0, current_amount: 1000.0)
-      end
-      let!(:own_investment) do
         create(:fixed_investment, account: account, bucket: 'emergency',
                                   invested_amount: 100.0, current_amount: 110.0)
       end

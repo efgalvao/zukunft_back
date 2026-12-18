@@ -9,6 +9,10 @@ module TransferenceRepository
     limit ? scope.limit(limit) : scope
   end
 
+  def all_for_user(user_id)
+    all(user_id, limit: nil)
+  end
+
   def find_by(params)
     Transference.find_by(params)
   end

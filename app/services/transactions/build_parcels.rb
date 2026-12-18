@@ -1,5 +1,14 @@
 module Transactions
   class BuildParcels
+    TRANSACTION_TYPES = {
+      0 => 'Transaction::Income',
+      1 => 'Transaction::Expense',
+      2 => 'Transaction::Transference',
+      3 => 'Transaction::Investment',
+      4 => 'Transaction::InvoicePayment',
+      5 => 'Transaction::Redeem'
+    }.freeze
+
     def initialize(params)
       @params = params
       parsed_parcels = params[:parcels].to_i
@@ -82,15 +91,7 @@ module Transactions
     def resolve_transaction_type(type)
       return type if type.to_s.start_with?('Transaction::')
 
-      case type.to_i
-      when 0 then 'Transaction::Income'
-      when 1 then 'Transaction::Expense'
-      when 2 then 'Transaction::Transference'
-      when 3 then 'Transaction::Investment'
-      when 4 then 'Transaction::InvoicePayment'
-      when 5 then 'Transaction::Redeem'
-      else Transaction
-      end
+      TRANSACTION_TYPES.fetch(type.to_i, Transaction)
     end
   end
 end

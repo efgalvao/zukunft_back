@@ -57,7 +57,7 @@ RSpec.describe 'Files', type: :request do
         expect do
           post_upload(file: upload_file('ml_statement.csv'), origin: 'ml_statement', account_id: account.id)
         end.to change(Transaction::Income, :count).by(3)
-          .and change(Category, :count).by(3)
+                                                  .and change(Category, :count).by(3)
 
         expect(response).to have_http_status(:created)
 

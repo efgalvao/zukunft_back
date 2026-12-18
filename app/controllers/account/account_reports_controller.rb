@@ -3,7 +3,7 @@ module Account
     before_action :authenticate_user!
     before_action :set_account
 
-    def account_reports
+    def index
       @account_reports = ::Reports::FetchAccountReports.account_reports(
         account_id: @account.id,
         start_date: params[:start_date],

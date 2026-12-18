@@ -3,7 +3,7 @@ require 'rails_helper'
 RSpec.describe Accounts::Create do
   subject(:create_account) { described_class.create(account_params) }
 
-  let(:user) { create(:user) }
+  let!(:user) { create(:user) }
   let(:account_params) do
     {
       name: 'My Account',
@@ -15,18 +15,20 @@ RSpec.describe Accounts::Create do
   describe '.create' do
     context 'with valid parameters' do
       it 'creates a new account and initial report', :aggregate_failures do
-        expect do
-          result = create_account
-          expect(result[:success?]).to be(true)
-          expect(result[:account]).to be_a(Account::Savings)
-          expect(result[:account].type).to eq('Account::Savings')
-          expect(result[:account].name).to eq('My Account')
-          expect(result[:account].user_id).to eq(user.id)
-          expect(result[:account].balance).to eq(0)
-          expect(result[:account]).to be_persisted
-          expect(result[:account].account_reports).to exist
-        end.to change(Account::Account, :count).by(1)
-                                               .and change(Account::AccountReport, :count).by(1)
+        result = nil
+
+        expect { result = create_account }
+          .to change(Account::Account, :count).by(1)
+          .and change(Account::AccountReport, :count).by(1)
+
+        expect(result).to be_a(Account::Savings)
+        expect(result).to be_persisted
+        expect(result.errors).to be_empty
+        expect(result.type).to eq('Account::Savings')
+        expect(result.name).to eq('My Account')
+        expect(result.user_id).to eq(user.id)
+        expect(result.balance).to eq(0)
+        expect(result.account_reports).to exist
       end
 
       context 'when creating a broker account' do
@@ -38,11 +40,13 @@ RSpec.describe Accounts::Create do
           }
         end
 
-        it 'creates a broker account successfully' do
+        it 'creates a broker account successfully', :aggregate_failures do
           result = create_account
 
-          expect(result[:success?]).to be(true)
-          expect(result[:account]).to be_a(Account::Broker)
+          expect(result).to be_a(Account::Broker)
+          expect(result).to be_persisted
+          expect(result.errors).to be_empty
+          expect(result.type).to eq('Account::Broker')
         end
       end
     end
@@ -57,10 +61,16 @@ RSpec.describe Accounts::Create do
           }
         end
 
-        it 'returns failure result' do
-          result = create_account
-          expect(result[:success?]).to be(false)
-          expect(result[:errors]).to include('Tipo de conta inválido. Tipos permitidos: Account::Savings, Account::Broker, Account::Card')
+        it 'returns an invalid account with type error', :aggregate_failures do
+          result = nil
+
+          expect { result = create_account }.not_to change(Account::Account, :count)
+
+          expect(result).to be_a(Account::Account)
+          expect(result).not_to be_persisted
+          expect(result.errors[:type]).to include(
+            'Tipo de conta inválido. Tipos permitidos: Account::Savings, Account::Broker, Account::Card'
+          )
         end
       end
 
@@ -72,10 +82,13 @@ RSpec.describe Accounts::Create do
           }
         end
 
-        it 'returns failure result' do
-          result = create_account
-          expect(result[:success?]).to be(false)
-          expect(result[:errors]).to include('Nome não pode ficar em branco')
+        it 'returns an invalid account with name error', :aggregate_failures do
+          result = nil
+
+          expect { result = create_account }.not_to change(Account::Account, :count)
+
+          expect(result).not_to be_persisted
+          expect(result.errors[:name]).to include("can't be blank")
         end
       end
 
@@ -87,23 +100,42 @@ RSpec.describe Accounts::Create do
           }
         end
 
-        it 'returns failure result' do
-          result = create_account
-          expect(result[:success?]).to be(false)
-          expect(result[:errors]).to include('User não pode ficar em branco')
+        it 'returns an invalid account with user error', :aggregate_failures do
+          result = nil
+
+          expect { result = create_account }.not_to change(Account::Account, :count)
+
+          expect(result).not_to be_persisted
+          expect(result.errors[:user_id]).to include("can't be blank")
+        end
+      end
+
+      context 'when the name is already taken by the user' do
+        before do
+          create(:account, user: user, name: 'My Account', type: 'Account::Savings')
+        end
+
+        it 'returns an invalid account with uniqueness error', :aggregate_failures do
+          result = nil
+
+          expect { result = create_account }.not_to change(Account::Account, :count)
+
+          expect(result).not_to be_persisted
+          expect(result.errors[:name]).to include('já está em uso')
         end
       end
     end
 
     context 'when an error occurs during creation' do
       before do
-        allow(Account::Account).to receive(:new).and_raise(StandardError.new('Unexpected error'))
+        allow(ActiveRecord::Base).to receive(:transaction).and_raise(StandardError.new('Unexpected error'))
       end
 
-      it 'returns failure result with error message' do
+      it 'returns an invalid account with the error message', :aggregate_failures do
         result = create_account
-        expect(result[:success?]).to be(false)
-        expect(result[:errors]).to include('Unexpected error')
+
+        expect(result).not_to be_persisted
+        expect(result.errors[:base]).to include('Unexpected error')
       end
     end
 
@@ -119,10 +151,11 @@ RSpec.describe Accounts::Create do
         end.not_to change(Account::Account, :count)
       end
 
-      it 'returns failure result with error message' do
+      it 'returns an invalid account with the error message', :aggregate_failures do
         result = create_account
-        expect(result[:success?]).to be(false)
-        expect(result[:errors]).to include('Report creation failed')
+
+        expect(result).not_to be_persisted
+        expect(result.errors[:base]).to include('Report creation failed')
       end
     end
   end

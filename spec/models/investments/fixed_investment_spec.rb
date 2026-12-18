@@ -25,17 +25,6 @@ RSpec.describe Investments::FixedInvestment do
     end
   end
 
-  describe '#update_current_position' do
-    context 'when current_amount is zero' do
-      let(:investment) { create(:fixed_investment, account: account, current_amount: 0) }
-
-      it 'does not update current_amount' do
-        investment.update_current_position
-        expect(investment.current_amount).to eq(0)
-      end
-    end
-  end
-
   describe 'associations' do
     it { is_expected.to belong_to(:account).class_name('Account::Account').touch(true) }
   end

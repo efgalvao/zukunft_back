@@ -15,6 +15,16 @@ RSpec.describe TransferenceRepository do
     end
   end
 
+  describe '#all_for_user' do
+    it 'returns all transferences from the given user without applying the default limit' do
+      create_list(:transference, 11, user_id: user.id)
+
+      result = repository.all_for_user(user.id)
+
+      expect(result.size).to eq(13)
+    end
+  end
+
   describe '#create!' do
     let(:sender) { create(:account) }
     let(:receiver) { create(:account) }

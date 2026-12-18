@@ -60,6 +60,16 @@ RSpec.describe 'Account::AccountsController', type: :request do
 
         expect(response).to have_http_status(:unprocessable_entity)
       end
+
+      it 'returns unprocessable entity when type is invalid', :aggregate_failures do
+        sign_in user
+        post '/api/v1/accounts', params: { account: { name: 'Invalid Account', type: 'InvalidType' } }
+
+        expect(response).to have_http_status(:unprocessable_entity)
+        expect(JSON.parse(response.body)['type']).to include(
+          'Tipo de conta inválido. Tipos permitidos: Account::Savings, Account::Broker, Account::Card'
+        )
+      end
     end
   end
 
@@ -78,6 +88,14 @@ RSpec.describe 'Account::AccountsController', type: :request do
       patch "/api/v1/accounts/#{other_account.id}", params: { account: { name: 'Hacked', type: other_account.type } }
       expect(response).to have_http_status(:not_found)
     end
+
+    it 'returns unprocessable entity when type is invalid', :aggregate_failures do
+      sign_in user
+      patch "/api/v1/accounts/#{account.id}", params: { account: { name: 'Invalid Type', type: 'InvalidType' } }
+
+      expect(response).to have_http_status(:unprocessable_entity)
+      expect(JSON.parse(response.body)['type']).to include('Tipo de conta inválido')
+    end
   end
 
   describe 'DELETE #destroy' do
@@ -86,7 +104,7 @@ RSpec.describe 'Account::AccountsController', type: :request do
       delete "/api/v1/accounts/#{account.id}"
 
       expect(response).to be_successful
-      expect(Account::Account.exists?(account.id)).to be_falsey
+      expect(Account::Account).not_to exist(account.id)
     end
   end
 

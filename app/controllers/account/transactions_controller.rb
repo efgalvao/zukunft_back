@@ -16,14 +16,13 @@ module Account
     end
 
     def create
-      @transaction = Transactions::RequestBuilder.call(transaction_params)
+      transaction = Transactions::RequestBuilder.call(transaction_params)
 
-      if @transaction.persisted? || (@transaction.valid? && @transaction.errors.empty?)
-        serialized_transaction = TransactionSerializer.new(@transaction).serializable_hash[:data]
+      if transaction_success?(transaction)
+        serialized_transaction = TransactionSerializer.new(transaction).serializable_hash[:data]
         render json: serialized_transaction, status: :created
       else
-        error_msg = @transaction.errors.full_messages.presence || @transaction.errors.messages
-        render json: { error: error_msg }, status: :unprocessable_entity
+        render json: { error: error_message_for(transaction) }, status: :unprocessable_entity
       end
     end
 
@@ -39,9 +38,7 @@ module Account
 
     def anticipate
       anticipate_date = params.dig(:anticipate_transaction, :anticipate_date) || params[:anticipate_date]
-      if anticipate_date.blank?
-        return render json: { error: "Anticipate date can't be blank" }, status: :unprocessable_entity
-      end
+      return render json: { error: "Anticipate date can't be blank" }, status: :unprocessable_entity if anticipate_date.blank?
 
       updated_transaction = Transactions::Anticipate.call(@transaction, anticipate_date)
       if updated_transaction.persisted?
@@ -53,6 +50,14 @@ module Account
     end
 
     private
+
+    def transaction_success?(transaction)
+      transaction.persisted? || (transaction.valid? && transaction.errors.empty?)
+    end
+
+    def error_message_for(transaction)
+      transaction.errors.full_messages.presence || transaction.errors.messages
+    end
 
     def set_account
       @account = ::Account::Account.where(user_id: current_user.id).find_by(id: params[:account_id])
@@ -69,9 +74,9 @@ module Account
       return if cat_id.blank?
 
       category = Category.where(user_id: current_user.id).find_by(id: cat_id)
-      unless category
-        render json: { error: 'Category not found or does not belong to user' }, status: :unprocessable_entity
-      end
+      return if category
+
+      render json: { error: 'Category not found or does not belong to user' }, status: :unprocessable_entity
     end
 
     def transaction_params

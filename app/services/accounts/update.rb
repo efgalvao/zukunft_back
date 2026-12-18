@@ -15,28 +15,12 @@ module Accounts
     end
 
     def update
-      if account_params[:id].blank?
-        @account = Account::Account.new(account_params)
-        @account.errors.add(:base, 'ID da conta não pode ficar em branco')
-        return @account
-      end
+      return error_account(:base, 'ID da conta não pode ficar em branco') if account_params[:id].blank?
 
       @account = Account::Account.find_by(id: account_params[:id], user_id: account_params[:user_id])
-      unless @account
-        @account = Account::Account.new(account_params)
-        @account.errors.add(:base, 'Not Found')
-        return @account
-      end
-
-      if account_params[:type].present? && !account_params[:type].in?(VALID_ACCOUNT_TYPES)
-        @account.errors.add(:type, 'Tipo de conta inválido')
-        return @account
-      end
-
-      if account_params[:name].blank?
-        @account.errors.add(:name, "can't be blank")
-        return @account
-      end
+      return error_account(:base, 'Not Found') unless @account
+      return error_account(:type, 'Tipo de conta inválido') if invalid_type?
+      return error_account(:name, "can't be blank") if account_params[:name].blank?
 
       ActiveRecord::Base.transaction do
         @account.update!(account_params)
@@ -46,13 +30,22 @@ module Accounts
       @account = e.record
       @account
     rescue StandardError => e
-      @account ||= Account::Account.new(account_params)
-      @account.errors.add(:base, e.message)
-      @account
+      Rails.logger.error("Error updating account: #{e.message}")
+      error_account(:base, e.message)
     end
 
     private
 
     attr_reader :account_params, :account
+
+    def invalid_type?
+      account_params[:type].present? && !account_params[:type].in?(VALID_ACCOUNT_TYPES)
+    end
+
+    def error_account(attribute, message)
+      @account = Account::Account.new unless @account&.persisted?
+      @account.errors.add(attribute, message)
+      @account
+    end
   end
 end

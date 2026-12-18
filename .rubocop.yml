@@ -24,6 +24,7 @@ AllCops:
     - 'Rakefile'
 
   TargetRubyVersion: 3.0
+  NewCops: disable
 
 Rails:
   Enabled: true
@@ -72,6 +73,12 @@ Lint/MissingSuper:
 
 RSpec/FactoryBot/FactoryClassName:
   Enabled: false
+
+# Subclasses STI de Transaction: `Transaction` é uma classe, então o estilo
+# aninhado (module Transaction) não é possível.
+Style/ClassAndModuleChildren:
+  Exclude:
+    - 'app/models/transaction/*.rb'
 
 # Enable rules
 

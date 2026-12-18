@@ -18,7 +18,7 @@ module Account
     def create
       @account = ::Accounts::Create.call(account_params)
 
-      if @account.valid?
+      if @account.persisted?
         serialized_account = AccountSerializer.new(@account).serializable_hash[:data]
         render json: serialized_account, status: :created
       else

@@ -13,9 +13,7 @@ RSpec.describe Users::FetchIdealExpenseData do
     context 'when there are incomes in the group' do
       before do
         create(:category, id: primary_income_category_id)
-        if secondary_income_category_id != primary_income_category_id
-          create(:category, id: secondary_income_category_id)
-        end
+        create(:category, id: secondary_income_category_id) if secondary_income_category_id != primary_income_category_id
         income_one
         income_two
         other_user_income

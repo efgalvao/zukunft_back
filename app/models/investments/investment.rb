@@ -36,10 +36,6 @@ module Investments
       type == 'Investments::FixedInvestment'
     end
 
-    def earnings
-      dividends.sum(:amount)
-    end
-
     def current_position
       raise NotImplementedError
     end
@@ -48,25 +44,10 @@ module Investments
       raise NotImplementedError
     end
 
-    def update_current_position
-      raise NotImplementedError
-    end
-
     def kind_human
       return nil if kind.blank?
 
       I18n.t("activerecord.attributes.investments/investment.kinds.#{kind}", default: kind.humanize)
-    end
-
-    def self.allocation_by_kind
-      total = current_position
-      group_by(&:kind).transform_values do |kind|
-        amount = kind.sum(&:current_position)
-        {
-          current_position: amount,
-          percentage: (amount / total * 100).round(2)
-        }
-      end
     end
 
     private

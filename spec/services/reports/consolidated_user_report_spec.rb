@@ -6,7 +6,9 @@ RSpec.describe Reports::ConsolidatedUserReport do
   let(:user) { create(:user) }
 
   let(:savings_account) { create(:account, user: user, balance: 2) }
-  let!(:savings_account_report) do
+  let(:broker_account) { create(:account, :broker, user: user, balance: 2) }
+
+  before do
     create(:account_report,
            account: savings_account,
            date: Date.current,
@@ -18,9 +20,7 @@ RSpec.describe Reports::ConsolidatedUserReport do
            month_invested: 6,
            month_earnings: 7,
            reference: Date.current.strftime('%m%y'))
-  end
-  let(:broker_account) { create(:account, :broker, user: user, balance: 2) }
-  let!(:broker_account_report) do
+
     create(:account_report,
            account: broker_account,
            date: Date.current,
@@ -32,9 +32,9 @@ RSpec.describe Reports::ConsolidatedUserReport do
            month_invested: 6,
            month_earnings: 7,
            reference: Date.current.strftime('%m%y'))
-  end
-  let!(:fixed_investment) { create(:investment, account: broker_account, current_amount: 2) }
-  let!(:variable_investment) do
+
+    create(:investment, account: broker_account, current_amount: 2)
+
     create(:investment, :variable, account: broker_account, current_amount: 3, shares_total: 3)
   end
 

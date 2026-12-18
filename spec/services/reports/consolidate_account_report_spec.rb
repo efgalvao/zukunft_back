@@ -38,7 +38,7 @@ RSpec.describe Reports::ConsolidateAccountReport do
     end
 
     context 'when there is a past month report' do
-      let!(:past_report) do
+      before do
         create(:account_report,
                account: account,
                reference: 124, # Jan 2024
@@ -79,36 +79,11 @@ RSpec.describe Reports::ConsolidateAccountReport do
                reference: 224)
       end
 
-      let!(:income_transaction) do
-        create(:income,
-               account: account,
-               account_report: current_report,
-               amount: 200.0,
-               date: date)
-      end
-
-      let!(:expense_transaction) do
-        create(:expense,
-               account: account,
-               account_report: current_report,
-               amount: 80.0,
-               date: date)
-      end
-
-      let!(:investment_transaction) do
-        create(:transaction_investment,
-               account: account,
-               account_report: current_report,
-               amount: 50.0,
-               date: date)
-      end
-
-      let!(:invoice_payment_transaction) do
-        create(:invoice_payment,
-               account: account,
-               account_report: current_report,
-               amount: 30.0,
-               date: date)
+      before do
+        create(:income, account: account, account_report: current_report, amount: 200.0, date: date)
+        create(:expense, account: account, account_report: current_report, amount: 80.0, date: date)
+        create(:transaction_investment, account: account, account_report: current_report, amount: 50.0, date: date)
+        create(:invoice_payment, account: account, account_report: current_report, amount: 30.0, date: date)
       end
 
       it 'consolidates month_income from Income transactions' do
@@ -151,28 +126,10 @@ RSpec.describe Reports::ConsolidateAccountReport do
                reference: 224)
       end
 
-      let!(:income_transaction) do
-        create(:income,
-               account: account,
-               account_report: current_report,
-               amount: 100.0,
-               date: date)
-      end
-
-      let!(:expense_transaction) do
-        create(:expense,
-               account: account,
-               account_report: current_report,
-               amount: 60.0,
-               date: date)
-      end
-
-      let!(:invoice_payment_transaction) do
-        create(:invoice_payment,
-               account: account,
-               account_report: current_report,
-               amount: 40.0,
-               date: date)
+      before do
+        create(:income, account: account, account_report: current_report, amount: 100.0, date: date)
+        create(:expense, account: account, account_report: current_report, amount: 60.0, date: date)
+        create(:invoice_payment, account: account, account_report: current_report, amount: 40.0, date: date)
       end
 
       it 'calculates month_balance as income + invoice - expense' do
@@ -193,15 +150,13 @@ RSpec.describe Reports::ConsolidateAccountReport do
 
       let!(:investment) { create(:variable_investment, account: account) }
 
-      let!(:dividend) do
+      before do
         create(:dividend,
                investment: investment,
                date: date,
                amount: 2.0,
                shares: 50)
-      end
 
-      let!(:interest_on_equity) do
         create(:interest_on_equity,
                investment: investment,
                date: date,
