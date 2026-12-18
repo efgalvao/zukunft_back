@@ -17,6 +17,8 @@ jobs:
           DB_PASSWORD: postgres
           # devise-jwt assina os tokens com esta chave; localmente ela vem do .env
           JWT_SECRET_KEY: test_jwt_secret_key
+          # config/initializers/cors.rb le FRONTEND_URL ao carregar o app; localmente ela vem do .env
+          FRONTEND_URL: http://localhost:3000
 
       - image: cimg/postgres:9.6.22
         environment:
