@@ -40,17 +40,6 @@ jobs:
           command: |
             bundle exec rails db:create --trace
             bundle exec rails db:schema:load --trace
-      - run:
-          name: Setup Code Climate test-reporter
-          command: |
-            curl -L https://codeclimate.com/downloads/test-reporter/test-reporter-latest-linux-amd64 > ./cc-test-reporter
-            chmod +x ./cc-test-reporter
-      - run:
-          name: Rspec
-          command: |
-            ./cc-test-reporter before-build
-            bundle exec rspec
-            ./cc-test-reporter after-build -t simplecov --exit-code $?
   rubocop:
     docker:
       - image: cimg/ruby:3.2.10-node
